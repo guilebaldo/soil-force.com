@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Customer Reviews | Soil Force | San Antonio Organic Lawn Care</title>
-    <meta name="description" content="Read real customer reviews for Soil Force organic lawn care in San Antonio and North Spring Branch. Affordable, professional, 5-star rated.">
+    <title>About Us | Soil Force | San Antonio Organic Lawn Care</title>
+    <meta name="description" content="Soil Force is a family-owned organic lawn care business serving San Antonio and North Spring Branch. Professional, affordable, eco-friendly compost and lawn services.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,74 +49,43 @@
         .section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 900; color: var(--green-deep); line-height: 1.2; }
         .section-divider { width: 52px; height: 3px; background: var(--gold); margin: 14px 0 20px; }
 
-        /* RATING HERO BAR */
-        .rating-hero {
-            background: var(--cream);
-            padding: 50px 0;
-            text-align: center;
-            border-bottom: 1px solid rgba(45,122,79,.1);
-        }
-        .rating-stars { font-size: 2.4rem; color: #f4c02e; letter-spacing: 4px; margin-bottom: 10px; }
-        .rating-hero h3 { font-family: 'Playfair Display', serif; color: var(--green-deep); font-size: 1.5rem; font-weight: 900; margin-bottom: 6px; }
-        .rating-hero p { color: #6b7a6b; font-size: .95rem; }
+        /* ABOUT STORY */
+        .about-story { padding: 90px 0; }
+        .about-story p { color: #6b7a6b; line-height: 1.8; margin-bottom: 16px; font-size: .97rem; }
+        .value-list { list-style: none; padding: 0; margin: 24px 0 32px; }
+        .value-list li { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
+        .value-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--green-mid), var(--green-light)); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: .9rem; flex-shrink: 0; margin-top: 2px; }
+        .value-list li div strong { display: block; color: var(--green-deep); font-weight: 700; margin-bottom: 2px; }
+        .value-list li div span { color: #6b7a6b; font-size: .9rem; line-height: 1.6; }
 
-        /* REVIEW CARDS */
-        .reviews-section { padding: 80px 0; }
-        .review-card {
-            background: #fff;
-            border-radius: 18px;
-            padding: 32px 28px;
-            height: 100%;
-            border: 1.5px solid rgba(45,122,79,.1);
-            box-shadow: 0 4px 20px rgba(26,77,46,.06);
-            transition: transform .25s, box-shadow .25s;
-            display: flex;
-            flex-direction: column;
-        }
-        .review-card:hover { transform: translateY(-5px); box-shadow: 0 12px 36px rgba(26,77,46,.12); }
-        .review-stars { color: #f4c02e; font-size: 1rem; margin-bottom: 12px; }
-        .review-quote { font-size: 3rem; line-height: .8; color: var(--green-light); opacity: .35; font-family: Georgia, serif; margin-bottom: 4px; }
-        .review-card p { color: var(--text); font-size: .96rem; line-height: 1.75; font-style: italic; flex: 1; margin-bottom: 20px; }
-        .review-author { display: flex; align-items: center; gap: 12px; }
-        .review-avatar {
-            width: 44px; height: 44px;
-            border-radius: 50%;
+        /* LOGO CARD */
+        .logo-card {
             background: linear-gradient(135deg, var(--green-deep), var(--green-mid));
-            display: flex; align-items: center; justify-content: center;
-            color: #fff; font-family: 'Playfair Display', serif;
-            font-weight: 900; font-size: 1.1rem;
-            flex-shrink: 0;
+            border-radius: 24px;
+            padding: 56px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 340px;
+            box-shadow: 0 20px 60px rgba(26,77,46,.25);
         }
-        .review-author-name { font-weight: 700; color: var(--green-deep); font-size: .92rem; }
-        .review-author-area { color: #8a9a8a; font-size: .8rem; }
+        .logo-card img { max-width: 220px; filter: brightness(0) invert(1); opacity: .9; }
 
-        /* FEATURED REVIEW */
-        .featured-review {
-            background: linear-gradient(135deg, var(--green-deep), #1e6035);
-            border-radius: 20px;
-            padding: 48px 44px;
-            color: #fff;
-            margin-bottom: 60px;
-            position: relative;
-            overflow: hidden;
-        }
-        .featured-review::before {
-            content: '"';
-            position: absolute;
-            top: -10px; right: 30px;
-            font-size: 12rem;
-            font-family: Georgia, serif;
-            color: rgba(255,255,255,.06);
-            line-height: 1;
-        }
-        .featured-review .review-stars { font-size: 1.2rem; }
-        .featured-review p { font-size: 1.15rem; line-height: 1.8; font-style: italic; opacity: .92; margin: 14px 0 20px; }
-        .featured-review-author { font-weight: 700; font-size: .95rem; opacity: .8; }
+        /* STATS ROW */
+        .stats-row { background: var(--green-deep); padding: 60px 0; color: #fff; }
+        .stat-box { text-align: center; padding: 16px; }
+        .stat-num { font-family: 'Playfair Display', serif; font-size: clamp(2.4rem, 5vw, 3.2rem); font-weight: 900; color: var(--gold); line-height: 1; margin-bottom: 6px; }
+        .stat-label { font-size: .9rem; opacity: .75; font-weight: 500; }
 
-        /* LEAVE REVIEW STRIP */
-        .leave-review { background: var(--cream); padding: 60px 0; text-align: center; }
-        .leave-review h3 { font-family: 'Playfair Display', serif; font-size: 1.7rem; color: var(--green-deep); font-weight: 900; margin-bottom: 10px; }
-        .leave-review p { color: #6b7a6b; margin-bottom: 24px; }
+        /* BEFORE/AFTER */
+        .before-after { padding: 90px 0; background: var(--cream); }
+        .ba-card { border-radius: 16px; overflow: hidden; box-shadow: 0 4px 24px rgba(26,77,46,.1); border: 1.5px solid rgba(45,122,79,.1); }
+        .ba-card img { width: 100%; height: 260px; object-fit: cover; }
+        .ba-card-body { padding: 20px 24px; background: #fff; }
+        .ba-badge { display: inline-block; padding: 4px 14px; border-radius: 50px; font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 8px; }
+        .ba-badge.before { background: #fce8e6; color: #c0392b; }
+        .ba-badge.after  { background: #e6f4ea; color: var(--green-deep); }
+        .ba-card-body p { color: #6b7a6b; font-size: .9rem; }
 
         /* CTA BANNER */
         .cta-banner { background: linear-gradient(100deg, var(--green-deep) 0%, #1e6035 60%, var(--green-mid) 100%); padding: 80px 0; color: #fff; text-align: center; }
@@ -147,7 +116,8 @@
         .floating-btn { position: fixed; bottom: 22px; right: 22px; z-index: 9999; background: var(--green-mid); color: #fff; font-size: 1rem; padding: 14px 24px; border-radius: 50px; font-weight: 700; text-decoration: none; box-shadow: 0 6px 24px rgba(45,122,79,.5); display: flex; align-items: center; gap: 8px; transition: background .2s, transform .15s; animation: pulse-btn 2.8s ease infinite; }
         .floating-btn:hover { background: var(--green-deep); color: #fff; transform: translateY(-2px); }
         @keyframes pulse-btn { 0%,100% { box-shadow: 0 6px 24px rgba(45,122,79,.5); } 50% { box-shadow: 0 6px 36px rgba(45,122,79,.8); } }
-        @media (max-width: 576px) { .footer-bottom { justify-content: center; text-align: center; } .featured-review { padding: 32px 24px; } }
+
+        @media (max-width: 576px) { .footer-bottom { justify-content: center; text-align: center; } }
     </style>
 </head>
 <body>
@@ -165,8 +135,8 @@
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
                 <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
                 <li class="nav-item"><a class="nav-link" href="services.html">Services</a></li>
-                <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
-                <li class="nav-item"><a class="nav-link active" href="testimonials.html">Reviews</a></li>
+                <li class="nav-item"><a class="nav-link active" href="about.html">About</a></li>
+                <li class="nav-item"><a class="nav-link" href="testimonials.html">Reviews</a></li>
                 <li class="nav-item"><a class="nav-link" href="videos.html">Gallery</a></li>
                 <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
                 <li class="nav-item ms-lg-2">
@@ -182,162 +152,117 @@
 <!-- PAGE HEADER -->
 <header class="page-header">
     <div class="page-header-content">
-        <span style="display:inline-block;background:var(--gold);color:var(--dark);font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:5px 16px;border-radius:50px;margin-bottom:14px;">5-Star Rated</span>
-        <h1>Customer Reviews</h1>
-        <p>Hear directly from San Antonio homeowners who trust Soil Force</p>
+        <span style="display:inline-block;background:var(--gold);color:var(--dark);font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:5px 16px;border-radius:50px;margin-bottom:14px;">Family Owned</span>
+        <h1>About Soil Force</h1>
+        <p>Your trusted local organic lawn care experts in San Antonio</p>
     </div>
 </header>
 <div class="breadcrumb-bar">
     <div class="container">
-        <a href="index.html">Home</a> <span class="mx-2" style="opacity:.4;">/</span> Reviews
+        <a href="index.html">Home</a> <span class="mx-2" style="opacity:.4;">/</span> About
     </div>
 </div>
 
-<!-- RATING HERO BAR -->
-<div class="rating-hero">
+<!-- ABOUT STORY -->
+<section class="about-story">
     <div class="container">
-        <div class="rating-stars">★★★★★</div>
-        <h3>Rated 5 Stars by San Antonio Homeowners</h3>
-        <p>Professional · Affordable · Organic · Locally Owned</p>
-    </div>
-</div>
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <p class="section-label">Our Story</p>
+                <h2 class="section-title">Locally Rooted, Organically Driven</h2>
+                <div class="section-divider"></div>
+                <p>Soil Force is a proud San Antonio family business dedicated to providing high-quality, organic lawn care to homeowners in North Spring Branch and surrounding neighborhoods. We started with one simple belief: your lawn should be healthy for your family, not just green on the surface.</p>
+                <p>With years of hands-on experience in the tough Texas climate, we've developed a deep understanding of San Antonio's soils, its summers, and what it takes to maintain a genuinely thriving lawn here. That's why we focus exclusively on 100% organic solutions — no harsh chemicals, just natural compost, fertilization, and proven techniques that deliver lasting results.</p>
+                <p>When you call Soil Force, you talk directly to us. No call centers, no middlemen — just an honest conversation about your yard and how we can help.</p>
 
-<!-- REVIEWS -->
-<section class="reviews-section">
-    <div class="container">
+                <ul class="value-list">
+                    <li>
+                        <div class="value-icon"><i class="fas fa-map-marker-alt"></i></div>
+                        <div><strong>Locally owned & operated</strong><span>Based in San Antonio — we live and work in the same neighborhoods we serve.</span></div>
+                    </li>
+                    <li>
+                        <div class="value-icon"><i class="fas fa-seedling"></i></div>
+                        <div><strong>100% organic products</strong><span>No synthetic chemicals. Ever. Safe for your kids, your dogs, and the soil microbiome.</span></div>
+                    </li>
+                    <li>
+                        <div class="value-icon"><i class="fas fa-comments"></i></div>
+                        <div><strong>Direct communication</strong><span>You always talk to the owner — we answer fast and give straight, honest answers.</span></div>
+                    </li>
+                    <li>
+                        <div class="value-icon"><i class="fas fa-shield-alt"></i></div>
+                        <div><strong>Satisfaction guaranteed</strong><span>We're not done until you're happy. Every single job, every single time.</span></div>
+                    </li>
+                </ul>
 
-        <!-- Featured review -->
-        <div class="featured-review">
-            <div class="review-stars">★★★★★</div>
-            <p>"Best compost service I've ever used! They delivered and spread high-quality organic compost that transformed my patchy yard into a thick green lawn. Prices were very fair, the team was professional, and I could tell they genuinely cared about doing the job right."</p>
-            <div class="review-author" style="align-items:center;gap:14px;">
-                <div class="review-avatar" style="background:rgba(255,255,255,.15);color:#fff;">J</div>
-                <div>
-                    <div class="review-author-name" style="color:#fff;">John D.</div>
-                    <div class="review-author-area" style="color:rgba(255,255,255,.55);">North Spring Branch, San Antonio</div>
+                <a href="tel:+17262343062" class="btn-cta-gold" style="font-size:1rem;padding:13px 30px;">
+                    <i class="fas fa-phone-alt"></i> Call Us Directly
+                </a>
+            </div>
+            <div class="col-lg-6">
+                <div class="logo-card">
+                    <img src="images/logo.png" alt="Soil Force organic lawn care San Antonio">
                 </div>
             </div>
-        </div>
-
-        <div class="row g-4">
-
-            <div class="col-md-6 col-lg-4">
-                <div class="review-card">
-                    <div class="review-quote">"</div>
-                    <div class="review-stars">★★★★★</div>
-                    <p>Fantastic lawn leveling job. My yard was full of bumps and low spots — now it's perfectly smooth. They used their own compost mix and it shows. Highly recommend for anyone in San Antonio!</p>
-                    <div class="review-author">
-                        <div class="review-avatar">S</div>
-                        <div>
-                            <div class="review-author-name">Sarah K.</div>
-                            <div class="review-author-area">San Antonio, TX</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-6 col-lg-4">
-                <div class="review-card">
-                    <div class="review-quote">"</div>
-                    <div class="review-stars">★★★★★</div>
-                    <p>Their year-round organic fertilization program is a game changer. My grass stays green even in the Texas summer heat, and it's completely safe for my kids and dog. Great value, great people.</p>
-                    <div class="review-author">
-                        <div class="review-avatar">M</div>
-                        <div>
-                            <div class="review-author-name">Mike R.</div>
-                            <div class="review-author-area">North Spring Branch</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-6 col-lg-4">
-                <div class="review-card">
-                    <div class="review-quote">"</div>
-                    <div class="review-stars">★★★★★</div>
-                    <p>Core aeration + topdressing combo worked wonders. My lawn was compacted and struggling — now it's thriving. Quick service, direct communication, no upsells. Exactly what you want.</p>
-                    <div class="review-author">
-                        <div class="review-avatar">E</div>
-                        <div>
-                            <div class="review-author-name">Emily T.</div>
-                            <div class="review-author-area">San Antonio, TX</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-6 col-lg-4">
-                <div class="review-card">
-                    <div class="review-quote">"</div>
-                    <div class="review-stars">★★★★★</div>
-                    <p>Affordable prices and outstanding results. They really know organic lawn care. My neighbors keep asking who did my yard — I give out their number every time!</p>
-                    <div class="review-author">
-                        <div class="review-avatar">C</div>
-                        <div>
-                            <div class="review-author-name">Carlos M.</div>
-                            <div class="review-author-area">North Side, San Antonio</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-6 col-lg-4">
-                <div class="review-card">
-                    <div class="review-quote">"</div>
-                    <div class="review-stars">★★★★★</div>
-                    <p>Professional from start to finish. Called directly, got a quote fast, and the work was done perfectly. No waiting, no hassle. Will use them every single season without question.</p>
-                    <div class="review-author">
-                        <div class="review-avatar">L</div>
-                        <div>
-                            <div class="review-author-name">Lisa P.</div>
-                            <div class="review-author-area">Spring Branch Area</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-6 col-lg-4">
-                <div class="review-card">
-                    <div class="review-quote">"</div>
-                    <div class="review-stars">★★★★★</div>
-                    <p>I was skeptical about organic-only products but the results speak for themselves. Greener, thicker grass within weeks and I feel good knowing there are no chemicals near my kids' play area.</p>
-                    <div class="review-author">
-                        <div class="review-avatar">A</div>
-                        <div>
-                            <div class="review-author-name">Amanda R.</div>
-                            <div class="review-author-area">Leon Valley, SA</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
         </div>
     </div>
 </section>
 
-<!-- LEAVE A REVIEW STRIP -->
-<div class="leave-review">
+<!-- STATS ROW -->
+<section class="stats-row">
     <div class="container">
-        <h3>Had a Great Experience?</h3>
-        <p>We'd love to hear from you — your review helps other San Antonio homeowners find us.</p>
-        <a href="contact.html" class="btn-cta-gold" style="font-size:1rem;padding:13px 30px;">
-            <i class="fas fa-star"></i> Leave a Review
-        </a>
+        <div class="row g-4">
+            <div class="col-6 col-md-3"><div class="stat-box"><div class="stat-num">500+</div><div class="stat-label">Lawns Transformed</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat-box"><div class="stat-num">5★</div><div class="stat-label">Average Rating</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat-box"><div class="stat-num">8+</div><div class="stat-label">Years in San Antonio</div></div></div>
+            <div class="col-6 col-md-3"><div class="stat-box"><div class="stat-num">100%</div><div class="stat-label">Organic Products</div></div></div>
+        </div>
     </div>
-</div>
+</section>
+
+<!-- BEFORE / AFTER -->
+<section class="before-after">
+    <div class="container">
+        <div class="text-center mb-5">
+            <p class="section-label">Visual Results</p>
+            <h2 class="section-title">See the Organic Difference</h2>
+            <div class="section-divider mx-auto"></div>
+            <p style="max-width:520px;margin:0 auto;color:#6b7a6b;">Real San Antonio lawns, real transformations — no filters, no staging.</p>
+        </div>
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-5">
+                <div class="ba-card">
+                    <img src="images/before.png" alt="Lawn before Soil Force organic treatment">
+                    <div class="ba-card-body">
+                        <span class="ba-badge before">Before</span>
+                        <p>Thin, patchy grass with compacted soil and poor drainage</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="ba-card">
+                    <img src="images/after.png" alt="Lawn after Soil Force organic compost and fertilization">
+                    <div class="ba-card-body">
+                        <span class="ba-badge after">After</span>
+                        <p>Thick, vibrant green lawn that stays healthy all year round</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 
 <!-- CTA BANNER -->
 <section class="cta-banner">
     <div class="container">
         <i class="fas fa-phone-alt fa-2x mb-3" style="color:var(--gold);"></i>
-        <h2>Join 500+ Happy San Antonio Homeowners</h2>
-        <p>Call us today for a free estimate — no pressure, no commitment, just an honest look at your lawn.</p>
+        <h2>Let's Transform Your Lawn Together</h2>
+        <p>Book a visit with a $50 deposit (credited if you hire) or call — we'll take a look at your yard and give you an honest quote.</p>
         <div class="d-flex flex-wrap gap-3 justify-content-center">
             <a href="tel:+17262343062" class="btn-cta-gold">
                 <i class="fas fa-phone-alt"></i> Call (726) 234-3062
             </a>
-            <a href="contact.html" class="btn-cta-outline-white">
-                <i class="fas fa-calendar-check"></i> Book Free Estimate
+            <a href="/book" class="btn-cta-outline-white">
+                <i class="fas fa-calendar-check"></i> Book a Visit ($50)
             </a>
         </div>
     </div>
@@ -377,7 +302,7 @@
                 <p class="footer-heading">Get in Touch</p>
                 <div class="footer-contact-item"><i class="fas fa-phone-alt"></i><div><a href="tel:+17262343062" style="color:rgba(255,255,255,.7);text-decoration:none;">(726) 234-3062</a><br><small style="opacity:.5;">Mon–Sat, 7:00 AM – 6:00 PM</small></div></div>
                 <div class="footer-contact-item"><i class="fas fa-map-marker-alt"></i><div>San Antonio, TX<br><small style="opacity:.5;">North Spring Branch & surrounding areas</small></div></div>
-                <div class="footer-contact-item"><i class="fas fa-calendar-check"></i><div><a href="contact.html" style="color:var(--gold);text-decoration:none;font-weight:600;">Request a Free Estimate →</a></div></div>
+                <div class="footer-contact-item"><i class="fas fa-calendar-check"></i><div><a href="/book" style="color:var(--gold);text-decoration:none;font-weight:600;">Book a Visit ($50) →</a></div></div>
             </div>
         </div>
         <hr class="footer-divider">

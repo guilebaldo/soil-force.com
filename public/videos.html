@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About Us | Soil Force | San Antonio Organic Lawn Care</title>
-    <meta name="description" content="Soil Force is a family-owned organic lawn care business serving San Antonio and North Spring Branch. Professional, affordable, eco-friendly compost and lawn services.">
+    <title>Video Gallery | Soil Force | San Antonio Organic Lawn Care</title>
+    <meta name="description" content="Watch drone timelapse videos of Soil Force organic compost and lawn care processes in San Antonio. See real before-and-after aerial transformations.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,43 +49,67 @@
         .section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 900; color: var(--green-deep); line-height: 1.2; }
         .section-divider { width: 52px; height: 3px; background: var(--gold); margin: 14px 0 20px; }
 
-        /* ABOUT STORY */
-        .about-story { padding: 90px 0; }
-        .about-story p { color: #6b7a6b; line-height: 1.8; margin-bottom: 16px; font-size: .97rem; }
-        .value-list { list-style: none; padding: 0; margin: 24px 0 32px; }
-        .value-list li { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
-        .value-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--green-mid), var(--green-light)); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: .9rem; flex-shrink: 0; margin-top: 2px; }
-        .value-list li div strong { display: block; color: var(--green-deep); font-weight: 700; margin-bottom: 2px; }
-        .value-list li div span { color: #6b7a6b; font-size: .9rem; line-height: 1.6; }
+        /* VIDEO GRID */
+        .video-gallery { padding: 80px 0; }
 
-        /* LOGO CARD */
-        .logo-card {
-            background: linear-gradient(135deg, var(--green-deep), var(--green-mid));
-            border-radius: 24px;
-            padding: 56px 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 340px;
-            box-shadow: 0 20px 60px rgba(26,77,46,.25);
+        .video-card {
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1.5px solid rgba(45,122,79,.1);
+            box-shadow: 0 4px 24px rgba(26,77,46,.07);
+            background: #fff;
+            height: 100%;
+            transition: transform .25s, box-shadow .25s;
         }
-        .logo-card img { max-width: 220px; filter: brightness(0) invert(1); opacity: .9; }
+        .video-card:hover { transform: translateY(-5px); box-shadow: 0 14px 40px rgba(26,77,46,.14); }
 
-        /* STATS ROW */
-        .stats-row { background: var(--green-deep); padding: 60px 0; color: #fff; }
-        .stat-box { text-align: center; padding: 16px; }
-        .stat-num { font-family: 'Playfair Display', serif; font-size: clamp(2.4rem, 5vw, 3.2rem); font-weight: 900; color: var(--gold); line-height: 1; margin-bottom: 6px; }
-        .stat-label { font-size: .9rem; opacity: .75; font-weight: 500; }
+        /* Responsive 16:9 iframe */
+        .video-wrap {
+            position: relative;
+            padding-bottom: 56.25%; /* 16:9 */
+            height: 0;
+            overflow: hidden;
+            background: var(--dark);
+        }
+        .video-wrap iframe {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            border: none;
+        }
 
-        /* BEFORE/AFTER */
-        .before-after { padding: 90px 0; background: var(--cream); }
-        .ba-card { border-radius: 16px; overflow: hidden; box-shadow: 0 4px 24px rgba(26,77,46,.1); border: 1.5px solid rgba(45,122,79,.1); }
-        .ba-card img { width: 100%; height: 260px; object-fit: cover; }
-        .ba-card-body { padding: 20px 24px; background: #fff; }
-        .ba-badge { display: inline-block; padding: 4px 14px; border-radius: 50px; font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 8px; }
-        .ba-badge.before { background: #fce8e6; color: #c0392b; }
-        .ba-badge.after  { background: #e6f4ea; color: var(--green-deep); }
-        .ba-card-body p { color: #6b7a6b; font-size: .9rem; }
+        .video-card-body { padding: 24px 22px; }
+        .video-tag {
+            display: inline-block;
+            background: rgba(45,122,79,.1);
+            color: var(--green-mid);
+            font-size: .73rem;
+            font-weight: 700;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            padding: 3px 12px;
+            border-radius: 50px;
+            margin-bottom: 10px;
+        }
+        .video-card-body h5 { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--green-deep); margin-bottom: 6px; }
+        .video-card-body p { color: #6b7a6b; font-size: .88rem; line-height: 1.6; }
+
+        /* FEATURED VIDEO */
+        .featured-video { padding: 0 0 80px; }
+        .featured-video-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--gold);
+            color: var(--dark);
+            font-size: .75rem;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            padding: 5px 16px;
+            border-radius: 50px;
+            margin-bottom: 16px;
+        }
 
         /* CTA BANNER */
         .cta-banner { background: linear-gradient(100deg, var(--green-deep) 0%, #1e6035 60%, var(--green-mid) 100%); padding: 80px 0; color: #fff; text-align: center; }
@@ -116,7 +140,6 @@
         .floating-btn { position: fixed; bottom: 22px; right: 22px; z-index: 9999; background: var(--green-mid); color: #fff; font-size: 1rem; padding: 14px 24px; border-radius: 50px; font-weight: 700; text-decoration: none; box-shadow: 0 6px 24px rgba(45,122,79,.5); display: flex; align-items: center; gap: 8px; transition: background .2s, transform .15s; animation: pulse-btn 2.8s ease infinite; }
         .floating-btn:hover { background: var(--green-deep); color: #fff; transform: translateY(-2px); }
         @keyframes pulse-btn { 0%,100% { box-shadow: 0 6px 24px rgba(45,122,79,.5); } 50% { box-shadow: 0 6px 36px rgba(45,122,79,.8); } }
-
         @media (max-width: 576px) { .footer-bottom { justify-content: center; text-align: center; } }
     </style>
 </head>
@@ -135,9 +158,9 @@
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
                 <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
                 <li class="nav-item"><a class="nav-link" href="services.html">Services</a></li>
-                <li class="nav-item"><a class="nav-link active" href="about.html">About</a></li>
+                <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
                 <li class="nav-item"><a class="nav-link" href="testimonials.html">Reviews</a></li>
-                <li class="nav-item"><a class="nav-link" href="videos.html">Gallery</a></li>
+                <li class="nav-item"><a class="nav-link active" href="videos.html">Gallery</a></li>
                 <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
                 <li class="nav-item ms-lg-2">
                     <a href="tel:+17262343062" class="nav-link btn-nav-call">
@@ -152,101 +175,83 @@
 <!-- PAGE HEADER -->
 <header class="page-header">
     <div class="page-header-content">
-        <span style="display:inline-block;background:var(--gold);color:var(--dark);font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:5px 16px;border-radius:50px;margin-bottom:14px;">Family Owned</span>
-        <h1>About Soil Force</h1>
-        <p>Your trusted local organic lawn care experts in San Antonio</p>
+        <span style="display:inline-block;background:var(--gold);color:var(--dark);font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:5px 16px;border-radius:50px;margin-bottom:14px;">Drone Footage</span>
+        <h1>Video Gallery</h1>
+        <p>Aerial timelapse views of our organic lawn transformations in San Antonio</p>
     </div>
 </header>
 <div class="breadcrumb-bar">
     <div class="container">
-        <a href="index.html">Home</a> <span class="mx-2" style="opacity:.4;">/</span> About
+        <a href="index.html">Home</a> <span class="mx-2" style="opacity:.4;">/</span> Video Gallery
     </div>
 </div>
 
-<!-- ABOUT STORY -->
-<section class="about-story">
-    <div class="container">
-        <div class="row align-items-center g-5">
-            <div class="col-lg-6">
-                <p class="section-label">Our Story</p>
-                <h2 class="section-title">Locally Rooted, Organically Driven</h2>
-                <div class="section-divider"></div>
-                <p>Soil Force is a proud San Antonio family business dedicated to providing high-quality, organic lawn care to homeowners in North Spring Branch and surrounding neighborhoods. We started with one simple belief: your lawn should be healthy for your family, not just green on the surface.</p>
-                <p>With years of hands-on experience in the tough Texas climate, we've developed a deep understanding of San Antonio's soils, its summers, and what it takes to maintain a genuinely thriving lawn here. That's why we focus exclusively on 100% organic solutions — no harsh chemicals, just natural compost, fertilization, and proven techniques that deliver lasting results.</p>
-                <p>When you call Soil Force, you talk directly to us. No call centers, no middlemen — just an honest conversation about your yard and how we can help.</p>
-
-                <ul class="value-list">
-                    <li>
-                        <div class="value-icon"><i class="fas fa-map-marker-alt"></i></div>
-                        <div><strong>Locally owned & operated</strong><span>Based in San Antonio — we live and work in the same neighborhoods we serve.</span></div>
-                    </li>
-                    <li>
-                        <div class="value-icon"><i class="fas fa-seedling"></i></div>
-                        <div><strong>100% organic products</strong><span>No synthetic chemicals. Ever. Safe for your kids, your dogs, and the soil microbiome.</span></div>
-                    </li>
-                    <li>
-                        <div class="value-icon"><i class="fas fa-comments"></i></div>
-                        <div><strong>Direct communication</strong><span>You always talk to the owner — we answer fast and give straight, honest answers.</span></div>
-                    </li>
-                    <li>
-                        <div class="value-icon"><i class="fas fa-shield-alt"></i></div>
-                        <div><strong>Satisfaction guaranteed</strong><span>We're not done until you're happy. Every single job, every single time.</span></div>
-                    </li>
-                </ul>
-
-                <a href="tel:+17262343062" class="btn-cta-gold" style="font-size:1rem;padding:13px 30px;">
-                    <i class="fas fa-phone-alt"></i> Call Us Directly
-                </a>
-            </div>
-            <div class="col-lg-6">
-                <div class="logo-card">
-                    <img src="images/logo.png" alt="Soil Force organic lawn care San Antonio">
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- STATS ROW -->
-<section class="stats-row">
-    <div class="container">
-        <div class="row g-4">
-            <div class="col-6 col-md-3"><div class="stat-box"><div class="stat-num">500+</div><div class="stat-label">Lawns Transformed</div></div></div>
-            <div class="col-6 col-md-3"><div class="stat-box"><div class="stat-num">5★</div><div class="stat-label">Average Rating</div></div></div>
-            <div class="col-6 col-md-3"><div class="stat-box"><div class="stat-num">8+</div><div class="stat-label">Years in San Antonio</div></div></div>
-            <div class="col-6 col-md-3"><div class="stat-box"><div class="stat-num">100%</div><div class="stat-label">Organic Products</div></div></div>
-        </div>
-    </div>
-</section>
-
-<!-- BEFORE / AFTER -->
-<section class="before-after">
+<!-- VIDEO GALLERY -->
+<section class="video-gallery">
     <div class="container">
         <div class="text-center mb-5">
-            <p class="section-label">Visual Results</p>
-            <h2 class="section-title">See the Organic Difference</h2>
+            <p class="section-label">See the Process</p>
+            <h2 class="section-title">Watch the Transformation from Above</h2>
             <div class="section-divider mx-auto"></div>
-            <p style="max-width:520px;margin:0 auto;color:#6b7a6b;">Real San Antonio lawns, real transformations — no filters, no staging.</p>
+            <p style="max-width:560px;margin:0 auto;color:#6b7a6b;line-height:1.7;">
+                Drone footage captured during real Soil Force jobs — compost delivery, leveling, fertilization, and aeration — all in San Antonio.
+            </p>
         </div>
-        <div class="row g-4 justify-content-center">
-            <div class="col-md-5">
-                <div class="ba-card">
-                    <img src="images/before.png" alt="Lawn before Soil Force organic treatment">
-                    <div class="ba-card-body">
-                        <span class="ba-badge before">Before</span>
-                        <p>Thin, patchy grass with compacted soil and poor drainage</p>
+
+        <div class="row g-4">
+
+            <div class="col-lg-6">
+                <div class="video-card">
+                    <div class="video-wrap">
+                        <iframe src="https://www.youtube.com/embed/Qr3g-CQ3WTc?si=OO5hkR74k6HWPP4V" title="Compost Delivery Timelapse San Antonio" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                    </div>
+                    <div class="video-card-body">
+                        <span class="video-tag"><i class="fas fa-seedling me-1"></i> Compost</span>
+                        <h5>Compost Delivery & Topdressing Timelapse</h5>
+                        <p>Aerial view of our organic compost application transforming a compacted San Antonio yard from start to finish.</p>
                     </div>
                 </div>
             </div>
-            <div class="col-md-5">
-                <div class="ba-card">
-                    <img src="images/after.png" alt="Lawn after Soil Force organic compost and fertilization">
-                    <div class="ba-card-body">
-                        <span class="ba-badge after">After</span>
-                        <p>Thick, vibrant green lawn that stays healthy all year round</p>
+
+            <div class="col-lg-6">
+                <div class="video-card">
+                    <div class="video-wrap">
+                        <iframe src="https://www.youtube.com/embed/O8g8MHvLkFQ?si=tqYe-oZZ-pWokQhE" title="Lawn Leveling Drone View San Antonio" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                    </div>
+                    <div class="video-card-body">
+                        <span class="video-tag"><i class="fas fa-layer-group me-1"></i> Leveling</span>
+                        <h5>Lawn Leveling Drone View</h5>
+                        <p>Timelapse from the air showing an uneven, bumpy yard graded down to a perfectly smooth surface.</p>
                     </div>
                 </div>
             </div>
+
+            <div class="col-lg-6">
+                <div class="video-card">
+                    <div class="video-wrap">
+                        <iframe src="https://www.youtube.com/embed/JG_JeMeGHn8?si=k1RkfZhqeQpLekXv" title="Organic Fertilization Transformation" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                    </div>
+                    <div class="video-card-body">
+                        <span class="video-tag"><i class="fas fa-sun me-1"></i> Fertilization</span>
+                        <h5>Year-Round Fertilization Transformation</h5>
+                        <p>Drone footage showing grass greening up progressively over a full organic fertilization season.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="video-card">
+                    <div class="video-wrap">
+                        <iframe src="https://www.youtube.com/embed/_He61Q9UyjA?si=w1di7gNt8c7BZber" title="Core Aeration Timelapse San Antonio" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                    </div>
+                    <div class="video-card-body">
+                        <span class="video-tag"><i class="fas fa-wind me-1"></i> Aeration</span>
+                        <h5>Core Aeration Timelapse</h5>
+                        <p>Before-and-after aerial footage of compacted soil opened up with professional core aeration equipment.</p>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 </section>
@@ -254,15 +259,16 @@
 <!-- CTA BANNER -->
 <section class="cta-banner">
     <div class="container">
-        <i class="fas fa-phone-alt fa-2x mb-3" style="color:var(--gold);"></i>
-        <h2>Let's Transform Your Lawn Together</h2>
-        <p>Call us today for a free estimate visit — we'll take a look at your yard and give you an honest, upfront quote.</p>
+        <i class="fas fa-drone fa-2x mb-3" style="color:var(--gold);"></i>
+        <i class="fas fa-leaf fa-2x mb-3" style="color:var(--gold);"></i>
+        <h2>Impressed? Let's Do This for Your Lawn.</h2>
+        <p>Book an on-site visit ($50 deposit, credited if you hire) — we'll show you what your yard needs and what it can look like after.</p>
         <div class="d-flex flex-wrap gap-3 justify-content-center">
             <a href="tel:+17262343062" class="btn-cta-gold">
                 <i class="fas fa-phone-alt"></i> Call (726) 234-3062
             </a>
-            <a href="contact.html" class="btn-cta-outline-white">
-                <i class="fas fa-calendar-check"></i> Book Free Estimate
+            <a href="/book" class="btn-cta-outline-white">
+                <i class="fas fa-calendar-check"></i> Book a Visit ($50)
             </a>
         </div>
     </div>
@@ -302,7 +308,7 @@
                 <p class="footer-heading">Get in Touch</p>
                 <div class="footer-contact-item"><i class="fas fa-phone-alt"></i><div><a href="tel:+17262343062" style="color:rgba(255,255,255,.7);text-decoration:none;">(726) 234-3062</a><br><small style="opacity:.5;">Mon–Sat, 7:00 AM – 6:00 PM</small></div></div>
                 <div class="footer-contact-item"><i class="fas fa-map-marker-alt"></i><div>San Antonio, TX<br><small style="opacity:.5;">North Spring Branch & surrounding areas</small></div></div>
-                <div class="footer-contact-item"><i class="fas fa-calendar-check"></i><div><a href="contact.html" style="color:var(--gold);text-decoration:none;font-weight:600;">Request a Free Estimate →</a></div></div>
+                <div class="footer-contact-item"><i class="fas fa-calendar-check"></i><div><a href="/book" style="color:var(--gold);text-decoration:none;font-weight:600;">Book a Visit ($50) →</a></div></div>
             </div>
         </div>
         <hr class="footer-divider">

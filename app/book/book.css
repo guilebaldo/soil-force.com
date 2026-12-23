@@ -1,0 +1,84 @@
+@import "../globals.css";
+
+.book-page-header {
+  background: linear-gradient(135deg, var(--green-deep), var(--green-mid));
+  color: #fff;
+  padding: 48px 0 40px;
+  text-align: center;
+}
+
+.book-page-header h1 {
+  font-family: "Playfair Display", serif;
+  font-weight: 900;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+}
+
+.book-card {
+  border-radius: 20px;
+  border: 1.5px solid rgba(45, 122, 79, 0.12);
+  box-shadow: 0 4px 30px rgba(26, 77, 46, 0.08);
+  padding: 36px;
+  background: #fff;
+}
+
+.book-policy {
+  background: var(--cream);
+  border-radius: 16px;
+  padding: 20px 22px;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  border: 1px solid rgba(45, 122, 79, 0.12);
+}
+
+.btn-book {
+  background: var(--green-mid);
+  color: #fff;
+  border: none;
+  border-radius: 50px;
+  padding: 14px 28px;
+  font-weight: 700;
+  width: 100%;
+}
+
+.btn-book:hover {
+  background: var(--green-deep);
+  color: #fff;
+}
+
+.book-nav a {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.book-nav a:hover {
+  color: var(--green-mid);
+}
+
+.location-map-wrap {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(45, 122, 79, 0.2);
+}
+
+.location-map {
+  width: 100%;
+  height: 280px;
+  background: #e8efe8;
+}
+
+.location-map-toolbar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+  z-index: 2;
+}
+
+.location-pin-summary {
+  background: var(--cream);
+  border-radius: 12px;
+  border: 1px solid rgba(45, 122, 79, 0.15);
+}
