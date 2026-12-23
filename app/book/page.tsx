@@ -2,6 +2,12 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import {
+  PropertyLocationPicker,
+  mapsPinConfirmationRequired,
+  type PropertyLocationValue,
+} from "./PropertyLocationPicker";
+import { getGoogleMapsApiKey } from "@/lib/google-maps-config";
 
 const VISIT_DEPOSIT_USD = Number(process.env.NEXT_PUBLIC_VISIT_DEPOSIT_USD ?? "50");
 
@@ -18,6 +24,13 @@ function BookVisitForm() {
   const [error, setError] = useState<string | null>(
     cancelled ? "Checkout was cancelled. Your visit is not reserved until payment is complete." : null
   );
+  const [location, setLocation] = useState<PropertyLocationValue>({
+    address: "",
+    latitude: null,
+    longitude: null,
+    pinConfirmed: false,
+  });
+  const mapsEnabled = Boolean(getGoogleMapsApiKey());
 
   useEffect(() => {
     fetch("/api/booking/dates")
@@ -73,6 +86,19 @@ function BookVisitForm() {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+
+    const address = location.address.trim() || String(new FormData(e.currentTarget).get("address") ?? "").trim();
+    if (mapsEnabled && mapsPinConfirmationRequired()) {
+      if (location.latitude == null || location.longitude == null) {
+        setError("Please search for your address or drop a pin on the map to mark your property.");
+        return;
+      }
+      if (!location.pinConfirmed) {
+        setError("Please confirm that the pin marks your property location before continuing to payment.");
+        return;
+      }
+    }
+
     setSubmitting(true);
     const fd = new FormData(e.currentTarget);
     const payload = {
@@ -81,7 +107,9 @@ function BookVisitForm() {
       name: String(fd.get("name") ?? ""),
       email: String(fd.get("email") ?? ""),
       phone: String(fd.get("phone") ?? ""),
-      address: String(fd.get("address") ?? ""),
+      address,
+      latitude: location.latitude ?? undefined,
+      longitude: location.longitude ?? undefined,
       notes: String(fd.get("notes") ?? ""),
     };
 
@@ -165,16 +193,11 @@ function BookVisitForm() {
               <label className="form-label fw-semibold">Email *</label>
               <input name="email" type="email" className="form-control" required autoComplete="email" />
             </div>
-            <div className="col-12">
-              <label className="form-label fw-semibold">Property address *</label>
-              <input
-                name="address"
-                className="form-control"
-                required
-                placeholder="Street, city, ZIP — San Antonio area"
-                autoComplete="street-address"
-              />
-            </div>
+            <PropertyLocationPicker
+              value={location}
+              onChange={setLocation}
+              disabled={submitting}
+            />
             <div className="col-12">
               <label className="form-label fw-semibold">Notes about your lawn (optional)</label>
               <textarea name="notes" className="form-control" rows={3} />
@@ -228,6 +251,7 @@ export default function BookVisitPage() {
               <strong>How it works</strong>
               <ul className="mb-0 mt-2">
                 <li>Pick a date and time (Mon–Sat, 7:00 AM – 6:00 PM).</li>
+                <li>Confirm your property location on the map (satellite view helps verify your yard).</li>
                 <li>Pay the ${VISIT_DEPOSIT_USD} visit deposit securely with card (Stripe).</li>
                 <li>
                   Your booking is <strong>confirmed only after payment succeeds</strong>.

@@ -18,9 +18,12 @@
     "stripe": "^17.5.0"
   },
   "devDependencies": {
+    "@types/google.maps": "^3.58.1",
     "@types/node": "^22.10.2",
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.2",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.31",
     "typescript": "^5.7.2"
   }
 }

@@ -16,8 +16,26 @@ type Body = {
   email?: string;
   phone?: string;
   address?: string;
+  latitude?: number;
+  longitude?: number;
   notes?: string;
 };
+
+function parseCoordinate(value: unknown): number | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null) return null;
+  const n = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(n)) return undefined;
+  return n;
+}
+
+function isValidCoordinates(lat?: number | null, lng?: number | null): boolean {
+  const hasLat = lat != null;
+  const hasLng = lng != null;
+  if (!hasLat && !hasLng) return true;
+  if (!hasLat || !hasLng) return false;
+  return lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+}
 
 export async function POST(request: NextRequest) {
   if (!isStripeConfigured()) {
@@ -42,7 +60,18 @@ export async function POST(request: NextRequest) {
     phone,
     address,
     notes,
+    latitude: bodyLatitude,
+    longitude: bodyLongitude,
   } = body;
+
+  const latitude = parseCoordinate(bodyLatitude);
+  const longitude = parseCoordinate(bodyLongitude);
+  if (latitude === undefined || longitude === undefined) {
+    return NextResponse.json({ error: "Invalid latitude or longitude" }, { status: 400 });
+  }
+  if (!isValidCoordinates(latitude, longitude)) {
+    return NextResponse.json({ error: "Latitude and longitude are out of range" }, { status: 400 });
+  }
 
   if (
     !visitDate ||
@@ -81,6 +110,8 @@ export async function POST(request: NextRequest) {
       customerEmail: email.trim().toLowerCase(),
       customerPhone: phone.trim(),
       propertyAddress: address.trim(),
+      latitude: latitude ?? null,
+      longitude: longitude ?? null,
       notes: notes?.trim(),
       depositCents: VISIT_DEPOSIT_CENTS,
     });

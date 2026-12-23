@@ -14,6 +14,8 @@ export type Reservation = {
   customer_email: string;
   customer_phone: string;
   property_address: string;
+  latitude: number | null;
+  longitude: number | null;
   notes: string | null;
   deposit_cents: number;
   stripe_checkout_session_id: string | null;
@@ -61,6 +63,8 @@ export async function ensureSchema(): Promise<void> {
   await db`CREATE INDEX IF NOT EXISTS reservations_visit_date_idx ON reservations (visit_date)`;
   await db`CREATE INDEX IF NOT EXISTS reservations_status_idx ON reservations (status)`;
   await db`CREATE INDEX IF NOT EXISTS reservations_stripe_session_idx ON reservations (stripe_checkout_session_id)`;
+  await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION`;
+  await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION`;
 }
 
 export async function createReservation(input: {
@@ -71,6 +75,8 @@ export async function createReservation(input: {
   customerEmail: string;
   customerPhone: string;
   propertyAddress: string;
+  latitude?: number | null;
+  longitude?: number | null;
   notes?: string;
   depositCents: number;
 }): Promise<Reservation> {
@@ -79,10 +85,11 @@ export async function createReservation(input: {
   const rows = await db`
     INSERT INTO reservations (
       id, visit_date, visit_time, customer_name, customer_email,
-      customer_phone, property_address, notes, deposit_cents, status
+      customer_phone, property_address, latitude, longitude, notes, deposit_cents, status
     ) VALUES (
       ${input.id}, ${input.visitDate}, ${input.visitTime}, ${input.customerName},
       ${input.customerEmail}, ${input.customerPhone}, ${input.propertyAddress},
+      ${input.latitude ?? null}, ${input.longitude ?? null},
       ${input.notes ?? null}, ${input.depositCents}, 'pending_payment'
     )
  returning *`;
@@ -182,22 +189,24 @@ export async function getBookedSlots(
   return rows.map((r) => String(r.visit_time));
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function mapRow(row: Record<string, any>): Reservation {
+function mapRow(row: Record<string, unknown>): Reservation {
+  const visitDateRaw = row.visit_date;
   return {
     id: String(row.id),
-    created_at: new Date(row.created_at).toISOString(),
-    updated_at: new Date(row.updated_at).toISOString(),
+    created_at: new Date(String(row.created_at)).toISOString(),
+    updated_at: new Date(String(row.updated_at)).toISOString(),
     status: row.status as ReservationStatus,
     visit_date:
-      row.visit_date instanceof Date
-        ? row.visit_date.toISOString().slice(0, 10)
-        : String(row.visit_date).slice(0, 10),
+      visitDateRaw instanceof Date
+        ? visitDateRaw.toISOString().slice(0, 10)
+        : String(visitDateRaw).slice(0, 10),
     visit_time: String(row.visit_time),
     customer_name: String(row.customer_name),
     customer_email: String(row.customer_email),
     customer_phone: String(row.customer_phone),
     property_address: String(row.property_address),
+    latitude: row.latitude != null ? Number(row.latitude) : null,
+    longitude: row.longitude != null ? Number(row.longitude) : null,
     notes: row.notes != null ? String(row.notes) : null,
     deposit_cents: Number(row.deposit_cents),
     stripe_checkout_session_id: row.stripe_checkout_session_id
@@ -215,6 +224,8 @@ function mapRow(row: Record<string, any>): Reservation {
       row.remaining_balance_cents != null
         ? Number(row.remaining_balance_cents)
         : null,
-    hired_at: row.hired_at ? new Date(row.hired_at).toISOString() : null,
+    hired_at: row.hired_at
+      ? new Date(row.hired_at instanceof Date ? row.hired_at : String(row.hired_at)).toISOString()
+      : null,
   };
 }

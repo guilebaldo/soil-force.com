@@ -19,6 +19,26 @@ Copy `.env.example` to `.env.local` for local dev. In Vercel, set the same varia
 | `ADMIN_PASSWORD` | Yes (for `/admin`) | Team login password |
 | `NEXT_PUBLIC_APP_URL` | Recommended | Canonical URL for Stripe redirect URLs |
 | `VISIT_DEPOSIT_USD` / `NEXT_PUBLIC_VISIT_DEPOSIT_USD` | Optional | Default `50` |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Optional (recommended) | Interactive map pin on `/book`; manual address still works if unset |
+
+## Google Maps (location confirmation on `/book`)
+
+1. In [Google Cloud Console](https://console.cloud.google.com/google/maps-apis), create or select a project for Soil Force.
+2. Enable these APIs for the same project:
+   - **Maps JavaScript API**
+   - **Places API**
+   - **Geocoding API**
+3. Create an API key (Credentials → Create credentials → API key).
+4. Restrict the key for production use:
+   - **Application restrictions**: HTTP referrers
+   - **Website restrictions** (add each):
+     - `https://soil-force.vercel.app/*`
+     - `https://soil-force.com/*`
+     - `http://localhost:3000/*` (local dev)
+   - **API restrictions**: restrict to Maps JavaScript API, Places API, and Geocoding API only.
+5. Set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` in Vercel (Preview and Production) and in `.env.local` for local dev.
+
+If the key is missing, the booking form still accepts a typed address and builds/deploy without error.
 
 ## Database
 

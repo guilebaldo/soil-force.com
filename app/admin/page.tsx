@@ -11,6 +11,8 @@ type Reservation = {
   customer_email: string;
   customer_phone: string;
   property_address: string;
+  latitude: number | null;
+  longitude: number | null;
   deposit_cents: number;
   hired: boolean;
   job_price_cents: number | null;
@@ -110,7 +112,22 @@ export default function AdminDashboardPage() {
                     <a href={`tel:${r.customer_phone}`}>{r.customer_phone}</a>
                   </small>
                 </td>
-                <td style={{ maxWidth: 220 }}>{r.property_address}</td>
+                <td style={{ maxWidth: 240 }}>
+                  <div>{r.property_address}</div>
+                  {r.latitude != null && r.longitude != null && (
+                    <div className="mt-1">
+                      <span className="badge bg-info text-dark me-1">Pinned on map</span>
+                      <a
+                        href={`https://www.google.com/maps?q=${r.latitude},${r.longitude}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="small"
+                      >
+                        {r.latitude.toFixed(5)}, {r.longitude.toFixed(5)}
+                      </a>
+                    </div>
+                  )}
+                </td>
                 <td>
                   <span
                     className={`badge ${r.status === "confirmed" ? "bg-success" : r.status === "pending_payment" ? "bg-warning text-dark" : "bg-secondary"}`}
