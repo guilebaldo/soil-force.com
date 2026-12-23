@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Video Gallery | Soil Force | San Antonio Organic Lawn Care</title>
-    <meta name="description" content="Watch drone timelapse videos of Soil Force organic compost and lawn care processes in San Antonio. See real before-and-after aerial transformations.">
+    <title>Customer Reviews | Soil Force | San Antonio Organic Lawn Care</title>
+    <meta name="description" content="Read real customer reviews for Soil Force organic lawn care in San Antonio and North Spring Branch. Affordable, professional, 5-star rated.">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,67 +49,74 @@
         .section-title { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 900; color: var(--green-deep); line-height: 1.2; }
         .section-divider { width: 52px; height: 3px; background: var(--gold); margin: 14px 0 20px; }
 
-        /* VIDEO GRID */
-        .video-gallery { padding: 80px 0; }
+        /* RATING HERO BAR */
+        .rating-hero {
+            background: var(--cream);
+            padding: 50px 0;
+            text-align: center;
+            border-bottom: 1px solid rgba(45,122,79,.1);
+        }
+        .rating-stars { font-size: 2.4rem; color: #f4c02e; letter-spacing: 4px; margin-bottom: 10px; }
+        .rating-hero h3 { font-family: 'Playfair Display', serif; color: var(--green-deep); font-size: 1.5rem; font-weight: 900; margin-bottom: 6px; }
+        .rating-hero p { color: #6b7a6b; font-size: .95rem; }
 
-        .video-card {
-            border-radius: 18px;
-            overflow: hidden;
-            border: 1.5px solid rgba(45,122,79,.1);
-            box-shadow: 0 4px 24px rgba(26,77,46,.07);
+        /* REVIEW CARDS */
+        .reviews-section { padding: 80px 0; }
+        .review-card {
             background: #fff;
+            border-radius: 18px;
+            padding: 32px 28px;
             height: 100%;
+            border: 1.5px solid rgba(45,122,79,.1);
+            box-shadow: 0 4px 20px rgba(26,77,46,.06);
             transition: transform .25s, box-shadow .25s;
+            display: flex;
+            flex-direction: column;
         }
-        .video-card:hover { transform: translateY(-5px); box-shadow: 0 14px 40px rgba(26,77,46,.14); }
+        .review-card:hover { transform: translateY(-5px); box-shadow: 0 12px 36px rgba(26,77,46,.12); }
+        .review-stars { color: #f4c02e; font-size: 1rem; margin-bottom: 12px; }
+        .review-quote { font-size: 3rem; line-height: .8; color: var(--green-light); opacity: .35; font-family: Georgia, serif; margin-bottom: 4px; }
+        .review-card p { color: var(--text); font-size: .96rem; line-height: 1.75; font-style: italic; flex: 1; margin-bottom: 20px; }
+        .review-author { display: flex; align-items: center; gap: 12px; }
+        .review-avatar {
+            width: 44px; height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--green-deep), var(--green-mid));
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-family: 'Playfair Display', serif;
+            font-weight: 900; font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        .review-author-name { font-weight: 700; color: var(--green-deep); font-size: .92rem; }
+        .review-author-area { color: #8a9a8a; font-size: .8rem; }
 
-        /* Responsive 16:9 iframe */
-        .video-wrap {
+        /* FEATURED REVIEW */
+        .featured-review {
+            background: linear-gradient(135deg, var(--green-deep), #1e6035);
+            border-radius: 20px;
+            padding: 48px 44px;
+            color: #fff;
+            margin-bottom: 60px;
             position: relative;
-            padding-bottom: 56.25%; /* 16:9 */
-            height: 0;
             overflow: hidden;
-            background: var(--dark);
         }
-        .video-wrap iframe {
+        .featured-review::before {
+            content: '"';
             position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            border: none;
+            top: -10px; right: 30px;
+            font-size: 12rem;
+            font-family: Georgia, serif;
+            color: rgba(255,255,255,.06);
+            line-height: 1;
         }
+        .featured-review .review-stars { font-size: 1.2rem; }
+        .featured-review p { font-size: 1.15rem; line-height: 1.8; font-style: italic; opacity: .92; margin: 14px 0 20px; }
+        .featured-review-author { font-weight: 700; font-size: .95rem; opacity: .8; }
 
-        .video-card-body { padding: 24px 22px; }
-        .video-tag {
-            display: inline-block;
-            background: rgba(45,122,79,.1);
-            color: var(--green-mid);
-            font-size: .73rem;
-            font-weight: 700;
-            letter-spacing: .1em;
-            text-transform: uppercase;
-            padding: 3px 12px;
-            border-radius: 50px;
-            margin-bottom: 10px;
-        }
-        .video-card-body h5 { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--green-deep); margin-bottom: 6px; }
-        .video-card-body p { color: #6b7a6b; font-size: .88rem; line-height: 1.6; }
-
-        /* FEATURED VIDEO */
-        .featured-video { padding: 0 0 80px; }
-        .featured-video-label {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--gold);
-            color: var(--dark);
-            font-size: .75rem;
-            font-weight: 700;
-            letter-spacing: .12em;
-            text-transform: uppercase;
-            padding: 5px 16px;
-            border-radius: 50px;
-            margin-bottom: 16px;
-        }
+        /* LEAVE REVIEW STRIP */
+        .leave-review { background: var(--cream); padding: 60px 0; text-align: center; }
+        .leave-review h3 { font-family: 'Playfair Display', serif; font-size: 1.7rem; color: var(--green-deep); font-weight: 900; margin-bottom: 10px; }
+        .leave-review p { color: #6b7a6b; margin-bottom: 24px; }
 
         /* CTA BANNER */
         .cta-banner { background: linear-gradient(100deg, var(--green-deep) 0%, #1e6035 60%, var(--green-mid) 100%); padding: 80px 0; color: #fff; text-align: center; }
@@ -140,7 +147,7 @@
         .floating-btn { position: fixed; bottom: 22px; right: 22px; z-index: 9999; background: var(--green-mid); color: #fff; font-size: 1rem; padding: 14px 24px; border-radius: 50px; font-weight: 700; text-decoration: none; box-shadow: 0 6px 24px rgba(45,122,79,.5); display: flex; align-items: center; gap: 8px; transition: background .2s, transform .15s; animation: pulse-btn 2.8s ease infinite; }
         .floating-btn:hover { background: var(--green-deep); color: #fff; transform: translateY(-2px); }
         @keyframes pulse-btn { 0%,100% { box-shadow: 0 6px 24px rgba(45,122,79,.5); } 50% { box-shadow: 0 6px 36px rgba(45,122,79,.8); } }
-        @media (max-width: 576px) { .footer-bottom { justify-content: center; text-align: center; } }
+        @media (max-width: 576px) { .footer-bottom { justify-content: center; text-align: center; } .featured-review { padding: 32px 24px; } }
     </style>
 </head>
 <body>
@@ -159,8 +166,8 @@
                 <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
                 <li class="nav-item"><a class="nav-link" href="services.html">Services</a></li>
                 <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
-                <li class="nav-item"><a class="nav-link" href="testimonials.html">Reviews</a></li>
-                <li class="nav-item"><a class="nav-link active" href="videos.html">Gallery</a></li>
+                <li class="nav-item"><a class="nav-link active" href="testimonials.html">Reviews</a></li>
+                <li class="nav-item"><a class="nav-link" href="videos.html">Gallery</a></li>
                 <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
                 <li class="nav-item ms-lg-2">
                     <a href="tel:+17262343062" class="nav-link btn-nav-call">
@@ -175,79 +182,131 @@
 <!-- PAGE HEADER -->
 <header class="page-header">
     <div class="page-header-content">
-        <span style="display:inline-block;background:var(--gold);color:var(--dark);font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:5px 16px;border-radius:50px;margin-bottom:14px;">Drone Footage</span>
-        <h1>Video Gallery</h1>
-        <p>Aerial timelapse views of our organic lawn transformations in San Antonio</p>
+        <span style="display:inline-block;background:var(--gold);color:var(--dark);font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:5px 16px;border-radius:50px;margin-bottom:14px;">5-Star Rated</span>
+        <h1>Customer Reviews</h1>
+        <p>Hear directly from San Antonio homeowners who trust Soil Force</p>
     </div>
 </header>
 <div class="breadcrumb-bar">
     <div class="container">
-        <a href="index.html">Home</a> <span class="mx-2" style="opacity:.4;">/</span> Video Gallery
+        <a href="index.html">Home</a> <span class="mx-2" style="opacity:.4;">/</span> Reviews
     </div>
 </div>
 
-<!-- VIDEO GALLERY -->
-<section class="video-gallery">
+<!-- RATING HERO BAR -->
+<div class="rating-hero">
     <div class="container">
-        <div class="text-center mb-5">
-            <p class="section-label">See the Process</p>
-            <h2 class="section-title">Watch the Transformation from Above</h2>
-            <div class="section-divider mx-auto"></div>
-            <p style="max-width:560px;margin:0 auto;color:#6b7a6b;line-height:1.7;">
-                Drone footage captured during real Soil Force jobs — compost delivery, leveling, fertilization, and aeration — all in San Antonio.
-            </p>
+        <div class="rating-stars">★★★★★</div>
+        <h3>Rated 5 Stars by San Antonio Homeowners</h3>
+        <p>Professional · Affordable · Organic · Locally Owned</p>
+    </div>
+</div>
+
+<!-- REVIEWS -->
+<section class="reviews-section">
+    <div class="container">
+
+        <!-- Featured review -->
+        <div class="featured-review">
+            <div class="review-stars">★★★★★</div>
+            <p>"Best compost service I've ever used! They delivered and spread high-quality organic compost that transformed my patchy yard into a thick green lawn. Prices were very fair, the team was professional, and I could tell they genuinely cared about doing the job right."</p>
+            <div class="review-author" style="align-items:center;gap:14px;">
+                <div class="review-avatar" style="background:rgba(255,255,255,.15);color:#fff;">J</div>
+                <div>
+                    <div class="review-author-name" style="color:#fff;">John D.</div>
+                    <div class="review-author-area" style="color:rgba(255,255,255,.55);">North Spring Branch, San Antonio</div>
+                </div>
+            </div>
         </div>
 
         <div class="row g-4">
 
-            <div class="col-lg-6">
-                <div class="video-card">
-                    <div class="video-wrap">
-                        <iframe src="https://www.youtube.com/embed/Qr3g-CQ3WTc?si=OO5hkR74k6HWPP4V" title="Compost Delivery Timelapse San Antonio" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                    </div>
-                    <div class="video-card-body">
-                        <span class="video-tag"><i class="fas fa-seedling me-1"></i> Compost</span>
-                        <h5>Compost Delivery & Topdressing Timelapse</h5>
-                        <p>Aerial view of our organic compost application transforming a compacted San Antonio yard from start to finish.</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-lg-6">
-                <div class="video-card">
-                    <div class="video-wrap">
-                        <iframe src="https://www.youtube.com/embed/O8g8MHvLkFQ?si=tqYe-oZZ-pWokQhE" title="Lawn Leveling Drone View San Antonio" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                    </div>
-                    <div class="video-card-body">
-                        <span class="video-tag"><i class="fas fa-layer-group me-1"></i> Leveling</span>
-                        <h5>Lawn Leveling Drone View</h5>
-                        <p>Timelapse from the air showing an uneven, bumpy yard graded down to a perfectly smooth surface.</p>
+            <div class="col-md-6 col-lg-4">
+                <div class="review-card">
+                    <div class="review-quote">"</div>
+                    <div class="review-stars">★★★★★</div>
+                    <p>Fantastic lawn leveling job. My yard was full of bumps and low spots — now it's perfectly smooth. They used their own compost mix and it shows. Highly recommend for anyone in San Antonio!</p>
+                    <div class="review-author">
+                        <div class="review-avatar">S</div>
+                        <div>
+                            <div class="review-author-name">Sarah K.</div>
+                            <div class="review-author-area">San Antonio, TX</div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="col-lg-6">
-                <div class="video-card">
-                    <div class="video-wrap">
-                        <iframe src="https://www.youtube.com/embed/JG_JeMeGHn8?si=k1RkfZhqeQpLekXv" title="Organic Fertilization Transformation" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                    </div>
-                    <div class="video-card-body">
-                        <span class="video-tag"><i class="fas fa-sun me-1"></i> Fertilization</span>
-                        <h5>Year-Round Fertilization Transformation</h5>
-                        <p>Drone footage showing grass greening up progressively over a full organic fertilization season.</p>
+            <div class="col-md-6 col-lg-4">
+                <div class="review-card">
+                    <div class="review-quote">"</div>
+                    <div class="review-stars">★★★★★</div>
+                    <p>Their year-round organic fertilization program is a game changer. My grass stays green even in the Texas summer heat, and it's completely safe for my kids and dog. Great value, great people.</p>
+                    <div class="review-author">
+                        <div class="review-avatar">M</div>
+                        <div>
+                            <div class="review-author-name">Mike R.</div>
+                            <div class="review-author-area">North Spring Branch</div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="col-lg-6">
-                <div class="video-card">
-                    <div class="video-wrap">
-                        <iframe src="https://www.youtube.com/embed/_He61Q9UyjA?si=w1di7gNt8c7BZber" title="Core Aeration Timelapse San Antonio" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            <div class="col-md-6 col-lg-4">
+                <div class="review-card">
+                    <div class="review-quote">"</div>
+                    <div class="review-stars">★★★★★</div>
+                    <p>Core aeration + topdressing combo worked wonders. My lawn was compacted and struggling — now it's thriving. Quick service, direct communication, no upsells. Exactly what you want.</p>
+                    <div class="review-author">
+                        <div class="review-avatar">E</div>
+                        <div>
+                            <div class="review-author-name">Emily T.</div>
+                            <div class="review-author-area">San Antonio, TX</div>
+                        </div>
                     </div>
-                    <div class="video-card-body">
-                        <span class="video-tag"><i class="fas fa-wind me-1"></i> Aeration</span>
-                        <h5>Core Aeration Timelapse</h5>
-                        <p>Before-and-after aerial footage of compacted soil opened up with professional core aeration equipment.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="review-card">
+                    <div class="review-quote">"</div>
+                    <div class="review-stars">★★★★★</div>
+                    <p>Affordable prices and outstanding results. They really know organic lawn care. My neighbors keep asking who did my yard — I give out their number every time!</p>
+                    <div class="review-author">
+                        <div class="review-avatar">C</div>
+                        <div>
+                            <div class="review-author-name">Carlos M.</div>
+                            <div class="review-author-area">North Side, San Antonio</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="review-card">
+                    <div class="review-quote">"</div>
+                    <div class="review-stars">★★★★★</div>
+                    <p>Professional from start to finish. Called directly, got a quote fast, and the work was done perfectly. No waiting, no hassle. Will use them every single season without question.</p>
+                    <div class="review-author">
+                        <div class="review-avatar">L</div>
+                        <div>
+                            <div class="review-author-name">Lisa P.</div>
+                            <div class="review-author-area">Spring Branch Area</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="review-card">
+                    <div class="review-quote">"</div>
+                    <div class="review-stars">★★★★★</div>
+                    <p>I was skeptical about organic-only products but the results speak for themselves. Greener, thicker grass within weeks and I feel good knowing there are no chemicals near my kids' play area.</p>
+                    <div class="review-author">
+                        <div class="review-avatar">A</div>
+                        <div>
+                            <div class="review-author-name">Amanda R.</div>
+                            <div class="review-author-area">Leon Valley, SA</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -256,19 +315,29 @@
     </div>
 </section>
 
+<!-- LEAVE A REVIEW STRIP -->
+<div class="leave-review">
+    <div class="container">
+        <h3>Had a Great Experience?</h3>
+        <p>We'd love to hear from you — your review helps other San Antonio homeowners find us.</p>
+        <a href="contact.html" class="btn-cta-gold" style="font-size:1rem;padding:13px 30px;">
+            <i class="fas fa-star"></i> Leave a Review
+        </a>
+    </div>
+</div>
+
 <!-- CTA BANNER -->
 <section class="cta-banner">
     <div class="container">
-        <i class="fas fa-drone fa-2x mb-3" style="color:var(--gold);"></i>
-        <i class="fas fa-leaf fa-2x mb-3" style="color:var(--gold);"></i>
-        <h2>Impressed? Let's Do This for Your Lawn.</h2>
-        <p>Call us today for a free on-site estimate — we'll show you exactly what your yard needs and what it'll look like after.</p>
+        <i class="fas fa-phone-alt fa-2x mb-3" style="color:var(--gold);"></i>
+        <h2>Join 500+ Happy San Antonio Homeowners</h2>
+        <p>Book a visit ($50 deposit, credited if you hire us) or call for an honest look at your lawn.</p>
         <div class="d-flex flex-wrap gap-3 justify-content-center">
             <a href="tel:+17262343062" class="btn-cta-gold">
                 <i class="fas fa-phone-alt"></i> Call (726) 234-3062
             </a>
-            <a href="contact.html" class="btn-cta-outline-white">
-                <i class="fas fa-calendar-check"></i> Book Free Estimate
+            <a href="/book" class="btn-cta-outline-white">
+                <i class="fas fa-calendar-check"></i> Book a Visit ($50)
             </a>
         </div>
     </div>
@@ -308,7 +377,7 @@
                 <p class="footer-heading">Get in Touch</p>
                 <div class="footer-contact-item"><i class="fas fa-phone-alt"></i><div><a href="tel:+17262343062" style="color:rgba(255,255,255,.7);text-decoration:none;">(726) 234-3062</a><br><small style="opacity:.5;">Mon–Sat, 7:00 AM – 6:00 PM</small></div></div>
                 <div class="footer-contact-item"><i class="fas fa-map-marker-alt"></i><div>San Antonio, TX<br><small style="opacity:.5;">North Spring Branch & surrounding areas</small></div></div>
-                <div class="footer-contact-item"><i class="fas fa-calendar-check"></i><div><a href="contact.html" style="color:var(--gold);text-decoration:none;font-weight:600;">Request a Free Estimate →</a></div></div>
+                <div class="footer-contact-item"><i class="fas fa-calendar-check"></i><div><a href="/book" style="color:var(--gold);text-decoration:none;font-weight:600;">Book a Visit ($50) →</a></div></div>
             </div>
         </div>
         <hr class="footer-divider">

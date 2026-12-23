@@ -1,0 +1,19 @@
+:root {
+  --green-deep: #1a4d2e;
+  --green-mid: #2d7a4f;
+  --green-light: #4caf72;
+  --gold: #c8a84b;
+  --cream: #f7f4ee;
+  --dark: #111811;
+  --text: #2e3a2e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "DM Sans", system-ui, sans-serif;
+  color: var(--text);
+  background: #fff;
+}
