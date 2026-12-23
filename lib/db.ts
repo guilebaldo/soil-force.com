@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless";
+import { PENDING_PAYMENT_HOLD_MINUTES } from "./config";
 
 export type ReservationStatus = "pending_payment" | "confirmed" | "cancelled";
 
@@ -170,7 +171,13 @@ export async function getBookedSlots(
   const rows = await db`
     SELECT visit_time FROM reservations
     WHERE visit_date = ${visitDate}::date
-      AND status IN ('pending_payment', 'confirmed')
+      AND (
+        status = 'confirmed'
+        OR (
+          status = 'pending_payment'
+          AND created_at > NOW() - make_interval(mins => ${PENDING_PAYMENT_HOLD_MINUTES})
+        )
+      )
   `;
   return rows.map((r) => String(r.visit_time));
 }

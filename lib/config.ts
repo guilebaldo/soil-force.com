@@ -16,6 +16,11 @@ export const BOOKING_SLOT_MINUTES = Number(process.env.BOOKING_SLOT_MINUTES ?? "
 /** Days ahead customers can book (configurable). */
 export const BOOKING_MAX_DAYS_AHEAD = Number(process.env.BOOKING_MAX_DAYS_AHEAD ?? "60");
 
+/** Unpaid checkout holds a slot for this many minutes, then the slot is available again. */
+export const PENDING_PAYMENT_HOLD_MINUTES = Number(
+  process.env.PENDING_PAYMENT_HOLD_MINUTES ?? "30"
+);
+
 export function getAppUrl(): string {
   if (process.env.NEXT_PUBLIC_APP_URL) return process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
