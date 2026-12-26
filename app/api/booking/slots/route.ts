@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { computeSlotStatuses } from "@/lib/availability";
 import { getBookedSlots } from "@/lib/db";
 import { generateTimeSlots, isValidBookableDate } from "@/lib/slots";
 
@@ -11,8 +12,8 @@ export async function GET(request: NextRequest) {
   try {
     const all = generateTimeSlots();
     const booked = await getBookedSlots(date);
-    const available = all.filter((s) => !booked.includes(s));
-    return NextResponse.json({ date, available, all });
+    const { available, blocked, statuses } = computeSlotStatuses(booked);
+    return NextResponse.json({ date, available, all, blocked, statuses });
   } catch (e) {
     const message = e instanceof Error ? e.message : "Database error";
     return NextResponse.json({ error: message }, { status: 503 });

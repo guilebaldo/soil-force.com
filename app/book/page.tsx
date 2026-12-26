@@ -10,6 +10,7 @@ import {
 import { getGoogleMapsApiKey } from "@/lib/google-maps-config";
 import type { BookingType, PaymentOption } from "@/lib/booking-types";
 import { bookingTypeLabel, paymentOptionLabel } from "@/lib/booking-types";
+import { BookingMonthCalendar } from "./BookingMonthCalendar";
 
 const VISIT_DEPOSIT_USD = Number(process.env.NEXT_PUBLIC_VISIT_DEPOSIT_USD ?? "50");
 const VISIT_DEPOSIT_CENTS = Math.round(VISIT_DEPOSIT_USD * 100);
@@ -22,9 +23,11 @@ function BookVisitForm() {
   const searchParams = useSearchParams();
   const cancelled = searchParams.get("cancelled");
 
-  const [dates, setDates] = useState<string[]>([]);
   const [visitDate, setVisitDate] = useState("");
   const [slots, setSlots] = useState<string[]>([]);
+  const [slotStatuses, setSlotStatuses] = useState<
+    Array<{ time: string; status: string }>
+  >([]);
   const [visitTime, setVisitTime] = useState("");
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -54,15 +57,9 @@ function BookVisitForm() {
     fetch("/api/booking/dates")
       .catch(() => null)
       .then(async (r) => {
-        if (!r?.ok) {
-          const fallback = buildDatesClient();
-          setDates(fallback);
-          if (fallback[0]) setVisitDate(fallback[0]);
-          return;
-        }
-        const data = await r.json();
-        setDates(data.dates ?? []);
-        if (data.dates?.[0]) setVisitDate(data.dates[0]);
+        const fallback = buildDatesClient();
+        const dates: string[] = r?.ok ? ((await r.json()).dates ?? fallback) : fallback;
+        setVisitDate((current) => current || dates[0] || "");
       });
   }, []);
 
@@ -75,9 +72,11 @@ function BookVisitForm() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Could not load times");
       setSlots(data.available ?? []);
+      setSlotStatuses(data.statuses ?? []);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not load times");
       setSlots([]);
+      setSlotStatuses([]);
     } finally {
       setLoadingSlots(false);
     }
@@ -90,20 +89,6 @@ function BookVisitForm() {
   useEffect(() => {
     if (bookingType === "visit") setPaymentOption("deposit");
   }, [bookingType]);
-
-  const formattedDateOptions = useMemo(
-    () =>
-      dates.map((d) => ({
-        value: d,
-        label: new Date(`${d}T12:00:00`).toLocaleDateString("en-US", {
-          weekday: "short",
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-        }),
-      })),
-    [dates]
-  );
 
   const checkoutCents = useMemo(() => {
     if (bookingType === "visit") return VISIT_DEPOSIT_CENTS;
@@ -135,6 +120,11 @@ function BookVisitForm() {
         setError("Please confirm that the pin marks your property location before continuing to payment.");
         return;
       }
+    }
+
+    if (!visitDate) {
+      setError("Please select an available date on the calendar.");
+      return;
     }
 
     if (bookingType === "full_trailer" && paymentOption === "full" && fullTrailerPriceCents == null) {
@@ -252,44 +242,49 @@ function BookVisitForm() {
               </div>
             )}
 
-            <div className="col-md-6">
+            <div className="col-12 min-w-0">
               <label className="form-label fw-semibold">Appointment date *</label>
-              <select
-                className="form-select"
-                required
-                value={visitDate}
-                onChange={(e) => setVisitDate(e.target.value)}
-              >
-                {formattedDateOptions.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+              <input type="hidden" name="visitDate" value={visitDate} readOnly />
+              <BookingMonthCalendar
+                selectedDate={visitDate}
+                onSelectDate={(iso) => setVisitDate(iso)}
+              />
             </div>
-            <div className="col-md-6">
+            <div className="col-12 min-w-0">
               <label className="form-label fw-semibold">Appointment time *</label>
               <select
                 className="form-select"
                 required
                 value={visitTime}
                 onChange={(e) => setVisitTime(e.target.value)}
-                disabled={loadingSlots || slots.length === 0}
+                disabled={loadingSlots || !visitDate || slots.length === 0}
               >
                 <option value="">
                   {loadingSlots
                     ? "Loading…"
-                    : slots.length === 0
-                      ? "No times available"
-                      : "Select a 15-min slot…"}
+                    : !visitDate
+                      ? "Select a date first"
+                      : slots.length === 0
+                        ? "No times available this day"
+                        : "Select a 15-min slot…"}
                 </option>
-                {slots.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
+                {(slotStatuses.length > 0 ? slotStatuses : slots.map((t) => ({ time: t, status: "available" }))).map(
+                  (s) => (
+                    <option key={s.time} value={s.time} disabled={s.status !== "available"}>
+                      {s.time}
+                      {s.status === "travel_buffer"
+                        ? " — travel buffer"
+                        : s.status === "booked"
+                          ? " — booked"
+                          : ""}
+                    </option>
+                  )
+                )}
               </select>
-              <p className="form-text small mb-0">15-minute slots, 7:00–10:00 AM (Mon–Sat).</p>
+              <p className="form-text small mb-0">
+                15-minute slots, 7:00–10:00 AM (Mon–Sat). We keep a 30-minute travel buffer between
+                appointments.
+              </p>
             </div>
             <div className="col-md-6">
               <label className="form-label fw-semibold">Your name *</label>
@@ -353,7 +348,7 @@ export default function BookVisitPage() {
   return (
     <>
       <nav className="navbar navbar-expand-lg border-bottom book-nav" style={{ borderColor: "var(--green-mid)" }}>
-        <div className="container py-2">
+        <div className="container py-2 min-w-0">
           <a className="navbar-brand" href="/">
             <img src="/images/logo.png" alt="Soil Force" height={48} />
           </a>
@@ -381,9 +376,9 @@ export default function BookVisitPage() {
         </div>
       </header>
 
-      <main className="container py-5">
-        <div className="row g-4 justify-content-center">
-          <div className="col-lg-7">
+      <main className="container py-5 min-w-0 book-main">
+        <div className="row g-4 justify-content-center min-w-0">
+          <div className="col-lg-7 min-w-0">
             <div className="book-policy mb-4">
               <strong>How it works</strong>
               <ul className="mb-0 mt-2">

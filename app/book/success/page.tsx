@@ -49,7 +49,7 @@ function SuccessContent() {
   const prepaid = details.amountPaidCents;
 
   return (
-    <main className="container py-5 text-center" style={{ maxWidth: 560 }}>
+    <main className="container py-5 text-center min-w-0 book-main" style={{ maxWidth: 560 }}>
       {state === "loading" && <p>Confirming your payment…</p>}
       {state === "confirmed" && (
         <>

@@ -289,12 +289,12 @@ export function PropertyLocationPicker({ value, onChange, disabled }: Props) {
       <label className="form-label fw-semibold" htmlFor={addressInputId}>
         Property address *
       </label>
-      <div className="d-flex flex-column flex-sm-row gap-2 mb-2">
+      <div className="d-flex flex-column flex-sm-row gap-2 mb-2 min-w-0">
         <input
           ref={addressInputRef}
           id={addressInputId}
           name="address"
-          className="form-control"
+          className="form-control min-w-0 flex-grow-1"
           required
           defaultValue={value.address}
           placeholder="Search street address — San Antonio area"

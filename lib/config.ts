@@ -21,6 +21,11 @@ export const PENDING_PAYMENT_HOLD_MINUTES = Number(
   process.env.PENDING_PAYMENT_HOLD_MINUTES ?? "30"
 );
 
+/** Minimum travel time between appointment start times (blocks nearby slots). */
+export const BOOKING_TRAVEL_BUFFER_MINUTES = Number(
+  process.env.BOOKING_TRAVEL_BUFFER_MINUTES ?? "30"
+);
+
 export function getAppUrl(): string {
   if (process.env.NEXT_PUBLIC_APP_URL) return process.env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;

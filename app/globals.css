@@ -12,8 +12,25 @@
   box-sizing: border-box;
 }
 
+html.sf-root,
+body.sf-root {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 body {
   font-family: "DM Sans", system-ui, sans-serif;
   color: var(--text);
   background: #fff;
+}
+
+img,
+video,
+iframe {
+  max-width: 100%;
+  height: auto;
+}
+
+.min-w-0 {
+  min-width: 0;
 }

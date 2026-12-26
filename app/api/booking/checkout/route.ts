@@ -8,6 +8,7 @@ import {
 import { parseBookingType, parsePaymentOption } from "@/lib/booking-types";
 import { resolveCheckoutPricing } from "@/lib/checkout-pricing";
 import { createBookingCheckoutSession, isStripeConfigured } from "@/lib/stripe";
+import { isSlotBookable } from "@/lib/availability";
 import { generateTimeSlots, isValidBookableDate, isValidTimeSlot } from "@/lib/slots";
 
 type Body = {
@@ -100,16 +101,32 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    if (!generateTimeSlots().includes(visitTime)) {
+      return NextResponse.json({ error: "Invalid time slot" }, { status: 400 });
+    }
+
     const booked = await getBookedSlots(visitDate);
-    if (booked.includes(visitTime)) {
+    if (!isSlotBookable(booked, visitTime)) {
       return NextResponse.json(
-        { error: "That time slot was just booked. Please choose another." },
+        {
+          error: booked.includes(visitTime)
+            ? "That time slot was just booked. Please choose another."
+            : "That time is unavailable due to travel time between appointments. Please choose another slot.",
+        },
         { status: 409 }
       );
     }
 
-    if (!generateTimeSlots().includes(visitTime)) {
-      return NextResponse.json({ error: "Invalid time slot" }, { status: 400 });
+    const bookedAgain = await getBookedSlots(visitDate);
+    if (!isSlotBookable(bookedAgain, visitTime)) {
+      return NextResponse.json(
+        {
+          error: bookedAgain.includes(visitTime)
+            ? "That time slot was just booked. Please choose another."
+            : "That time is unavailable due to travel time between appointments. Please choose another slot.",
+        },
+        { status: 409 }
+      );
     }
 
     const id = randomUUID();

@@ -130,8 +130,12 @@ export default function AdminDashboardPage() {
   const trailerUnset = settings?.full_trailer_price_cents == null;
 
   return (
-    <div className="container py-4">
+    <div className="container py-4 min-w-0" style={{ maxWidth: "100%", overflowX: "clip" }}>
       <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+      <style>{`
+        html, body { overflow-x: clip; max-width: 100%; }
+        .table td { word-break: break-word; }
+      `}</style>
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
           <h1 className="h3 mb-0">Reservations &amp; pricing</h1>

@@ -294,11 +294,21 @@ export async function markHired(input: {
 export async function getBookedSlots(
   visitDate: string
 ): Promise<string[]> {
+  const map = await getBookedSlotsForDateRange(visitDate, visitDate);
+  return map.get(visitDate) ?? [];
+}
+
+/** Active booking times grouped by visit_date (inclusive range, YYYY-MM-DD). */
+export async function getBookedSlotsForDateRange(
+  startDate: string,
+  endDate: string
+): Promise<Map<string, string[]>> {
   await ensureSchema();
   const db = sql();
   const rows = await db`
-    SELECT visit_time FROM reservations
-    WHERE visit_date = ${visitDate}::date
+    SELECT visit_date, visit_time FROM reservations
+    WHERE visit_date >= ${startDate}::date
+      AND visit_date <= ${endDate}::date
       AND (
         status = 'confirmed'
         OR (
@@ -307,7 +317,19 @@ export async function getBookedSlots(
         )
       )
   `;
-  return rows.map((r) => String(r.visit_time));
+  const map = new Map<string, string[]>();
+  for (const row of rows) {
+    const raw = row.visit_date;
+    const iso =
+      raw instanceof Date
+        ? raw.toISOString().slice(0, 10)
+        : String(raw).slice(0, 10);
+    const time = String(row.visit_time);
+    const list = map.get(iso) ?? [];
+    list.push(time);
+    map.set(iso, list);
+  }
+  return map;
 }
 
 function mapRow(row: Record<string, unknown>): Reservation {

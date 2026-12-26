@@ -8,11 +8,15 @@ import {
 
 const BOOKING_WEEKDAYS = [1, 2, 3, 4, 5, 6]; // Mon–Sat
 
-function formatDateInTz(date: Date): string {
+export function formatDateInTz(date: Date): string {
   return date.toLocaleDateString("en-CA", { timeZone: BUSINESS_TIMEZONE });
 }
 
-function weekdayInTz(dateStr: string): number {
+export function getTodayInBusinessTz(): string {
+  return formatDateInTz(new Date());
+}
+
+export function weekdayInTz(dateStr: string): number {
   const noon = new Date(`${dateStr}T12:00:00`);
   const name = noon.toLocaleDateString("en-US", {
     timeZone: BUSINESS_TIMEZONE,
@@ -68,4 +72,53 @@ export function isValidBookableDate(dateStr: string): boolean {
 
 export function isValidTimeSlot(slot: string): boolean {
   return generateTimeSlots().includes(slot);
+}
+
+export function isServiceDay(dateStr: string): boolean {
+  return BOOKING_WEEKDAYS.includes(weekdayInTz(dateStr));
+}
+
+export function isPastDate(dateStr: string): boolean {
+  return dateStr < getTodayInBusinessTz();
+}
+
+export function isoDateParts(year: number, month: number, day: number): string {
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+/** Calendar grid cells (Sun-start weeks) for a month; includes leading/trailing padding days. */
+export function buildMonthCalendarGrid(year: number, month: number): Array<{
+  iso: string;
+  inMonth: boolean;
+  day: number;
+}> {
+  const startWeekday = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
+  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const cells: Array<{ iso: string; inMonth: boolean; day: number }> = [];
+
+  const prevMonth = month === 1 ? 12 : month - 1;
+  const prevYear = month === 1 ? year - 1 : year;
+  const daysInPrevMonth = new Date(Date.UTC(prevYear, prevMonth, 0)).getUTCDate();
+  for (let i = startWeekday - 1; i >= 0; i--) {
+    const day = daysInPrevMonth - i;
+    cells.push({ iso: isoDateParts(prevYear, prevMonth, day), inMonth: false, day });
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    cells.push({ iso: isoDateParts(year, month, day), inMonth: true, day });
+  }
+
+  const nextMonth = month === 12 ? 1 : month + 1;
+  const nextYear = month === 12 ? year + 1 : year;
+  let nextDay = 1;
+  while (cells.length % 7 !== 0) {
+    cells.push({
+      iso: isoDateParts(nextYear, nextMonth, nextDay),
+      inMonth: false,
+      day: nextDay,
+    });
+    nextDay += 1;
+  }
+
+  return cells;
 }
