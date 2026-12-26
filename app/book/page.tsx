@@ -11,6 +11,7 @@ import { getGoogleMapsApiKey } from "@/lib/google-maps-config";
 import type { BookingType, PaymentOption } from "@/lib/booking-types";
 import { bookingTypeLabel, paymentOptionLabel } from "@/lib/booking-types";
 import { BookingMonthCalendar } from "./BookingMonthCalendar";
+import { BookSiteNav } from "./BookSiteNav";
 
 const VISIT_DEPOSIT_USD = Number(process.env.NEXT_PUBLIC_VISIT_DEPOSIT_USD ?? "50");
 const VISIT_DEPOSIT_CENTS = Math.round(VISIT_DEPOSIT_USD * 100);
@@ -347,19 +348,7 @@ function BookVisitForm() {
 export default function BookVisitPage() {
   return (
     <>
-      <nav className="navbar navbar-expand-lg border-bottom book-nav" style={{ borderColor: "var(--green-mid)" }}>
-        <div className="container py-2 min-w-0">
-          <a className="navbar-brand" href="/">
-            <img src="/images/logo.png" alt="Soil Force" height={48} />
-          </a>
-          <div className="ms-auto d-flex gap-3 align-items-center">
-            <a href="/">Home</a>
-            <a href="tel:+17262343062" className="btn btn-success rounded-pill px-3">
-              (726) 234-3062
-            </a>
-          </div>
-        </div>
-      </nav>
+      <BookSiteNav />
 
       <header className="book-page-header">
         <div className="container px-3">

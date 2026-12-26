@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { bookingTypeLabel } from "@/lib/booking-types";
 import type { BookingType } from "@/lib/booking-types";
+import { BookSiteNav } from "../BookSiteNav";
 
 function formatUsd(cents: number) {
   return `$${(cents / 100).toFixed(2)}`;
@@ -49,7 +50,9 @@ function SuccessContent() {
   const prepaid = details.amountPaidCents;
 
   return (
-    <main className="container py-5 text-center min-w-0 book-main" style={{ maxWidth: 560 }}>
+    <>
+      <BookSiteNav />
+      <main className="container py-5 text-center min-w-0 book-main" style={{ maxWidth: 560 }}>
       {state === "loading" && <p>Confirming your payment…</p>}
       {state === "confirmed" && (
         <>
@@ -102,6 +105,7 @@ function SuccessContent() {
         </>
       )}
     </main>
+    </>
   );
 }
 

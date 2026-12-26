@@ -24,11 +24,37 @@ body {
   background: #fff;
 }
 
-img,
 video,
 iframe {
   max-width: 100%;
-  height: auto;
+}
+
+/* Avoid width:100% + height:auto on all imgs — it blows up 500×500 navbar logos. */
+img {
+  max-width: 100%;
+}
+
+.site-nav-logo,
+.navbar-brand img,
+.site-nav-brand img {
+  width: auto;
+  max-width: min(11rem, 42vw);
+  height: clamp(36px, 9vw, 44px);
+  object-fit: contain;
+}
+
+@media (min-width: 768px) {
+  .site-nav-logo,
+  .navbar-brand img,
+  .site-nav-brand img {
+    max-width: 12.5rem;
+    height: clamp(44px, 5vw, 52px);
+  }
+}
+
+.site-nav-brand {
+  flex-shrink: 0;
+  line-height: 0;
 }
 
 .min-w-0 {

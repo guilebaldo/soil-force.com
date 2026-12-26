@@ -34,7 +34,18 @@
             border-bottom: 2px solid var(--green-mid);
             padding: .6rem 0;
         }
-        .navbar-brand img { height: 52px; }
+        .navbar-brand img {
+            width: auto;
+            max-width: min(11rem, 42vw);
+            height: clamp(36px, 9vw, 44px);
+            object-fit: contain;
+        }
+        @media (min-width: 768px) {
+            .navbar-brand img {
+                max-width: 12.5rem;
+                height: clamp(44px, 5vw, 52px);
+            }
+        }
         .navbar-brand span {
             font-family: 'Playfair Display', serif;
             font-size: 1.1rem;

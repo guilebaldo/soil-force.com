@@ -30,7 +30,18 @@
 
         /* NAVBAR */
         .navbar { background: rgba(255,255,255,0.97) !important; backdrop-filter: blur(8px); border-bottom: 2px solid var(--green-mid); padding: .6rem 0; }
-        .navbar-brand img { height: 52px; }
+        .navbar-brand img {
+            width: auto;
+            max-width: min(11rem, 42vw);
+            height: clamp(36px, 9vw, 44px);
+            object-fit: contain;
+        }
+        @media (min-width: 768px) {
+            .navbar-brand img {
+                max-width: 12.5rem;
+                height: clamp(44px, 5vw, 52px);
+            }
+        }
         .navbar-brand span { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--green-deep); font-weight: 700; display: block; line-height: 1.1; }
         .nav-link { font-weight: 500; color: var(--text) !important; letter-spacing: .03em; transition: color .2s; }
         .nav-link:hover, .nav-link.active { color: var(--green-mid) !important; }
