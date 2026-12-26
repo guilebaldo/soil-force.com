@@ -8,8 +8,15 @@ import {
   type PropertyLocationValue,
 } from "./PropertyLocationPicker";
 import { getGoogleMapsApiKey } from "@/lib/google-maps-config";
+import type { BookingType, PaymentOption } from "@/lib/booking-types";
+import { bookingTypeLabel, paymentOptionLabel } from "@/lib/booking-types";
 
 const VISIT_DEPOSIT_USD = Number(process.env.NEXT_PUBLIC_VISIT_DEPOSIT_USD ?? "50");
+const VISIT_DEPOSIT_CENTS = Math.round(VISIT_DEPOSIT_USD * 100);
+
+function formatUsdFromCents(cents: number): string {
+  return `$${(cents / 100).toFixed(2)}`;
+}
 
 function BookVisitForm() {
   const searchParams = useSearchParams();
@@ -22,7 +29,7 @@ function BookVisitForm() {
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(
-    cancelled ? "Checkout was cancelled. Your visit is not reserved until payment is complete." : null
+    cancelled ? "Checkout was cancelled. Your appointment is not reserved until payment is complete." : null
   );
   const [location, setLocation] = useState<PropertyLocationValue>({
     address: "",
@@ -30,7 +37,18 @@ function BookVisitForm() {
     longitude: null,
     pinConfirmed: false,
   });
+  const [bookingType, setBookingType] = useState<BookingType>("visit");
+  const [paymentOption, setPaymentOption] = useState<PaymentOption>("deposit");
+  const [fullTrailerPriceCents, setFullTrailerPriceCents] = useState<number | null>(null);
+
   const mapsEnabled = Boolean(getGoogleMapsApiKey());
+
+  useEffect(() => {
+    fetch("/api/booking/settings")
+      .then((r) => r.json())
+      .then((data) => setFullTrailerPriceCents(data.fullTrailerPriceCents ?? null))
+      .catch(() => setFullTrailerPriceCents(null));
+  }, []);
 
   useEffect(() => {
     fetch("/api/booking/dates")
@@ -69,6 +87,10 @@ function BookVisitForm() {
     if (visitDate) void loadSlots(visitDate);
   }, [visitDate, loadSlots]);
 
+  useEffect(() => {
+    if (bookingType === "visit") setPaymentOption("deposit");
+  }, [bookingType]);
+
   const formattedDateOptions = useMemo(
     () =>
       dates.map((d) => ({
@@ -82,6 +104,22 @@ function BookVisitForm() {
       })),
     [dates]
   );
+
+  const checkoutCents = useMemo(() => {
+    if (bookingType === "visit") return VISIT_DEPOSIT_CENTS;
+    if (paymentOption === "full" && fullTrailerPriceCents != null) return fullTrailerPriceCents;
+    return VISIT_DEPOSIT_CENTS;
+  }, [bookingType, paymentOption, fullTrailerPriceCents]);
+
+  const checkoutLabel = useMemo(() => {
+    if (bookingType === "visit") {
+      return `Continue to pay $${VISIT_DEPOSIT_USD} deposit`;
+    }
+    if (paymentOption === "full" && fullTrailerPriceCents != null) {
+      return `Continue to pay ${formatUsdFromCents(fullTrailerPriceCents)} in full`;
+    }
+    return `Continue to pay $${VISIT_DEPOSIT_USD} deposit`;
+  }, [bookingType, paymentOption, fullTrailerPriceCents]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -99,6 +137,13 @@ function BookVisitForm() {
       }
     }
 
+    if (bookingType === "full_trailer" && paymentOption === "full" && fullTrailerPriceCents == null) {
+      setError(
+        "Full online payment for Full Trailer is not available yet. Choose the $50 deposit — pay in cash at completion with the deposit deducted."
+      );
+      return;
+    }
+
     setSubmitting(true);
     const fd = new FormData(e.currentTarget);
     const payload = {
@@ -111,6 +156,8 @@ function BookVisitForm() {
       latitude: location.latitude ?? undefined,
       longitude: location.longitude ?? undefined,
       notes: String(fd.get("notes") ?? ""),
+      bookingType,
+      paymentOption,
     };
 
     try {
@@ -143,8 +190,70 @@ function BookVisitForm() {
       <div className="book-card">
         <form onSubmit={onSubmit}>
           <div className="row g-3">
+            <div className="col-12">
+              <label className="form-label fw-semibold">What are you booking? *</label>
+              <div className="booking-type-grid">
+                {(["visit", "full_trailer"] as BookingType[]).map((type) => (
+                  <label
+                    key={type}
+                    className={`booking-type-option ${bookingType === type ? "selected" : ""}`}
+                  >
+                    <input
+                      type="radio"
+                      name="bookingType"
+                      value={type}
+                      checked={bookingType === type}
+                      onChange={() => setBookingType(type)}
+                      className="visually-hidden"
+                    />
+                    <span className="fw-semibold">{bookingTypeLabel(type)}</span>
+                    <span className="small text-muted d-block mt-1">
+                      {type === "visit"
+                        ? `$${VISIT_DEPOSIT_USD} prepaid deposit online — deducted from cash when service is completed.`
+                        : "Full trailer delivery — $50 deposit or pay full price online when configured."}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            {bookingType === "full_trailer" && (
+              <div className="col-12">
+                <label className="form-label fw-semibold">Payment option *</label>
+                <div className="booking-type-grid">
+                  {(["deposit", "full"] as PaymentOption[]).map((option) => {
+                    const fullDisabled = option === "full" && fullTrailerPriceCents == null;
+                    return (
+                      <label
+                        key={option}
+                        className={`booking-type-option ${paymentOption === option ? "selected" : ""} ${fullDisabled ? "disabled-option" : ""}`}
+                      >
+                        <input
+                          type="radio"
+                          name="paymentOption"
+                          value={option}
+                          checked={paymentOption === option}
+                          disabled={fullDisabled}
+                          onChange={() => setPaymentOption(option)}
+                          className="visually-hidden"
+                        />
+                        <span className="fw-semibold">{paymentOptionLabel(option, "full_trailer")}</span>
+                        <span className="small text-muted d-block mt-1">
+                          {option === "deposit"
+                            ? `$${VISIT_DEPOSIT_USD} online now; remaining balance in cash at delivery (deposit deducted).`
+                            : fullTrailerPriceCents != null
+                              ? `${formatUsdFromCents(fullTrailerPriceCents)} charged online in full.`
+                              : "Available once Full Trailer price is set — use $50 deposit for now."}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <div className="col-md-6">
-              <label className="form-label fw-semibold">Visit date *</label>
+              <label className="form-label fw-semibold">Appointment date *</label>
               <select
                 className="form-select"
                 required
@@ -159,7 +268,7 @@ function BookVisitForm() {
               </select>
             </div>
             <div className="col-md-6">
-              <label className="form-label fw-semibold">Visit time *</label>
+              <label className="form-label fw-semibold">Appointment time *</label>
               <select
                 className="form-select"
                 required
@@ -172,7 +281,7 @@ function BookVisitForm() {
                     ? "Loading…"
                     : slots.length === 0
                       ? "No times available"
-                      : "Select a time…"}
+                      : "Select a 15-min slot…"}
                 </option>
                 {slots.map((s) => (
                   <option key={s} value={s}>
@@ -180,6 +289,7 @@ function BookVisitForm() {
                   </option>
                 ))}
               </select>
+              <p className="form-text small mb-0">15-minute slots, 7:00–10:00 AM (Mon–Sat).</p>
             </div>
             <div className="col-md-6">
               <label className="form-label fw-semibold">Your name *</label>
@@ -199,12 +309,37 @@ function BookVisitForm() {
               disabled={submitting}
             />
             <div className="col-12">
-              <label className="form-label fw-semibold">Notes about your lawn (optional)</label>
+              <label className="form-label fw-semibold">Notes (optional)</label>
               <textarea name="notes" className="form-control" rows={3} />
             </div>
+
+            <div className="col-12">
+              <div className="checkout-summary p-3">
+                <div className="fw-semibold mb-1">Checkout summary</div>
+                <p className="small mb-2">
+                  You will pay <strong>{formatUsdFromCents(checkoutCents)}</strong> now by card (Stripe).{" "}
+                  {paymentOption === "deposit" || bookingType === "visit" ? (
+                    <>
+                      That prepaid amount is <strong>deducted from cash</strong> when service is completed.
+                    </>
+                  ) : (
+                    <>This covers the Full Trailer Load per current admin pricing.</>
+                  )}
+                </p>
+                {bookingType === "full_trailer" &&
+                  paymentOption === "deposit" &&
+                  fullTrailerPriceCents != null && (
+                    <p className="small text-muted mb-0">
+                      Quoted trailer total: {formatUsdFromCents(fullTrailerPriceCents)} (cash balance due at
+                      completion after ${VISIT_DEPOSIT_USD} credit).
+                    </p>
+                  )}
+              </div>
+            </div>
+
             <div className="col-12">
               <button type="submit" className="btn-book" disabled={submitting || !visitTime}>
-                {submitting ? "Redirecting to payment…" : `Continue to pay $${VISIT_DEPOSIT_USD} deposit`}
+                {submitting ? "Redirecting to payment…" : checkoutLabel}
               </button>
             </div>
           </div>
@@ -234,12 +369,14 @@ export default function BookVisitPage() {
       <header className="book-page-header">
         <div className="container px-3">
           <p className="text-uppercase small fw-bold mb-2" style={{ color: "var(--gold)", letterSpacing: ".14em" }}>
-            On-site visit
+            Appointments
           </p>
-          <h1 className="mb-2">Book a Lawn Visit</h1>
+          <h1 className="mb-2">Book with Soil Force</h1>
           <p className="mb-0 opacity-90 mx-auto" style={{ maxWidth: 640 }}>
-            Schedule a visit with Soil Force. A <strong>${VISIT_DEPOSIT_USD} USD</strong> deposit is due when you book.
-            If you hire us for the work, that <strong>${VISIT_DEPOSIT_USD}</strong> is credited toward your project total.
+            Choose a <strong>15-minute appointment</strong> between{" "}
+            <strong>7:00 and 10:00 AM</strong> (Mon–Sat). Pay a{" "}
+            <strong>${VISIT_DEPOSIT_USD} USD</strong> prepaid deposit online (or full trailer price when offered).
+            Your prepaid amount is <strong>deducted from cash payment</strong> when service is completed.
           </p>
         </div>
       </header>
@@ -250,15 +387,18 @@ export default function BookVisitPage() {
             <div className="book-policy mb-4">
               <strong>How it works</strong>
               <ul className="mb-0 mt-2">
-                <li>Pick a date and time (Mon–Sat, 7:00 AM – 6:00 PM).</li>
+                <li>Pick a date and a 15-minute slot (7:00–10:00 AM, Mon–Sat).</li>
                 <li>Confirm your property location on the map (satellite view helps verify your yard).</li>
-                <li>Pay the ${VISIT_DEPOSIT_USD} visit deposit securely with card (Stripe).</li>
+                <li>
+                  Pay online via Stripe (${VISIT_DEPOSIT_USD} deposit for visits / trailer deposit, or full trailer
+                  price when configured).
+                </li>
                 <li>
                   Your booking is <strong>confirmed only after payment succeeds</strong>.
                 </li>
                 <li>
-                  If you proceed with service, your deposit is applied to the job — you pay the remaining balance after
-                  the ${VISIT_DEPOSIT_USD} credit.
+                  At service completion, your prepaid amount is <strong>credited toward the final total</strong> — you
+                  pay any remaining balance in cash.
                 </li>
               </ul>
             </div>

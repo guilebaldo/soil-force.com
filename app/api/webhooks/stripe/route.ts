@@ -39,7 +39,13 @@ export async function POST(request: NextRequest) {
           typeof session.payment_intent === "string"
             ? session.payment_intent
             : session.payment_intent?.id ?? null;
-        await confirmReservationPayment({ id: reservationId, paymentIntentId: pi });
+        const amountPaidCents =
+          session.amount_total != null ? Number(session.amount_total) : existing.deposit_cents;
+        await confirmReservationPayment({
+          id: reservationId,
+          paymentIntentId: pi,
+          amountPaidCents,
+        });
       }
     }
   }

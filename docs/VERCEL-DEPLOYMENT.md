@@ -64,9 +64,9 @@ Bookings stay **pending** until payment succeeds. The success page also polls St
 ## Admin
 
 - URL: `/admin` (password from `ADMIN_PASSWORD`).
-- Mark a confirmed visit **hired** and enter the **job price (USD)**. The system records:
-  - Credit applied = min(deposit, job price)
-  - Remaining balance = job price − credit
+- Set **Full Trailer Load** price (USD) — enables pay-in-full online on `/book`; until set, customers can still book trailer jobs with the $50 deposit.
+- For each confirmed booking: enter **final service total**; prepaid online amount is deducted automatically; **cash due** is shown; **mark cash collected** when service is complete.
+- Appointments are **15-minute slots, 7:00–10:00 AM** Mon–Sat (see `BOOKING_*` env vars).
 
 Refund policy and cancellation rules are **not** defined on the marketing site; handle those operationally until business rules are added.
 

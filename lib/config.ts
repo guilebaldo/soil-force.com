@@ -7,11 +7,11 @@ export const VISIT_DEPOSIT_CENTS = Math.round(VISIT_DEPOSIT_USD * 100);
 
 export const BUSINESS_TIMEZONE = process.env.BUSINESS_TIMEZONE ?? "America/Chicago";
 
-/** Mon–Sat 7:00–18:00 in business timezone (hour of day, 24h). */
+/** Mon–Sat appointment window in business timezone (hour of day, 24h). Default 7:00–10:00 AM. */
 export const BOOKING_START_HOUR = Number(process.env.BOOKING_START_HOUR ?? "7");
-export const BOOKING_END_HOUR = Number(process.env.BOOKING_END_HOUR ?? "18");
-/** Slot length in minutes */
-export const BOOKING_SLOT_MINUTES = Number(process.env.BOOKING_SLOT_MINUTES ?? "60");
+export const BOOKING_END_HOUR = Number(process.env.BOOKING_END_HOUR ?? "10");
+/** Slot length in minutes (default 15-minute appointments). */
+export const BOOKING_SLOT_MINUTES = Number(process.env.BOOKING_SLOT_MINUTES ?? "15");
 
 /** Days ahead customers can book (configurable). */
 export const BOOKING_MAX_DAYS_AHEAD = Number(process.env.BOOKING_MAX_DAYS_AHEAD ?? "60");

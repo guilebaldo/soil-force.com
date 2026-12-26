@@ -32,10 +32,11 @@ function weekdayInTz(dateStr: string): number {
 
 export function generateTimeSlots(): string[] {
   const slots: string[] = [];
-  const stepHours = BOOKING_SLOT_MINUTES / 60;
-  for (let h = BOOKING_START_HOUR; h < BOOKING_END_HOUR; h += stepHours) {
-    const whole = Math.floor(h);
-    const mins = Math.round((h - whole) * 60);
+  const startMins = BOOKING_START_HOUR * 60;
+  const endMins = BOOKING_END_HOUR * 60;
+  for (let m = startMins; m < endMins; m += BOOKING_SLOT_MINUTES) {
+    const whole = Math.floor(m / 60);
+    const mins = m % 60;
     const hour12 = whole % 12 === 0 ? 12 : whole % 12;
     const ampm = whole < 12 ? "AM" : "PM";
     const label =

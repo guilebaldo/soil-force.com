@@ -5,8 +5,9 @@ import {
   getBookedSlots,
   setCheckoutSession,
 } from "@/lib/db";
-import { VISIT_DEPOSIT_CENTS } from "@/lib/config";
-import { createVisitCheckoutSession, isStripeConfigured } from "@/lib/stripe";
+import { parseBookingType, parsePaymentOption } from "@/lib/booking-types";
+import { resolveCheckoutPricing } from "@/lib/checkout-pricing";
+import { createBookingCheckoutSession, isStripeConfigured } from "@/lib/stripe";
 import { generateTimeSlots, isValidBookableDate, isValidTimeSlot } from "@/lib/slots";
 
 type Body = {
@@ -19,6 +20,8 @@ type Body = {
   latitude?: number;
   longitude?: number;
   notes?: string;
+  bookingType?: string;
+  paymentOption?: string;
 };
 
 function parseCoordinate(value: unknown): number | null | undefined {
@@ -64,6 +67,9 @@ export async function POST(request: NextRequest) {
     longitude: bodyLongitude,
   } = body;
 
+  const bookingType = parseBookingType(body.bookingType) ?? "visit";
+  const paymentOption = parsePaymentOption(body.paymentOption) ?? "deposit";
+
   const latitude = parseCoordinate(bodyLatitude);
   const longitude = parseCoordinate(bodyLongitude);
   if (latitude === undefined || longitude === undefined) {
@@ -86,6 +92,11 @@ export async function POST(request: NextRequest) {
 
   if (!isValidBookableDate(visitDate) || !isValidTimeSlot(visitTime)) {
     return NextResponse.json({ error: "Invalid date or time" }, { status: 400 });
+  }
+
+  const pricing = await resolveCheckoutPricing({ bookingType, paymentOption });
+  if ("error" in pricing) {
+    return NextResponse.json({ error: pricing.error }, { status: pricing.status });
   }
 
   try {
@@ -113,19 +124,30 @@ export async function POST(request: NextRequest) {
       latitude: latitude ?? null,
       longitude: longitude ?? null,
       notes: notes?.trim(),
-      depositCents: VISIT_DEPOSIT_CENTS,
+      bookingType,
+      paymentOption,
+      quotedTotalCents: pricing.quotedTotalCents,
+      checkoutCents: pricing.checkoutCents,
     });
 
-    const session = await createVisitCheckoutSession({
+    const session = await createBookingCheckoutSession({
       reservationId: id,
       customerEmail: email.trim().toLowerCase(),
       visitDate,
       visitTime,
+      bookingType,
+      paymentOption,
+      checkoutCents: pricing.checkoutCents,
+      quotedTotalCents: pricing.quotedTotalCents,
     });
 
     await setCheckoutSession(id, session.id);
 
-    return NextResponse.json({ checkoutUrl: session.url, reservationId: id });
+    return NextResponse.json({
+      checkoutUrl: session.url,
+      reservationId: id,
+      checkoutCents: pricing.checkoutCents,
+    });
   } catch (e) {
     const message = e instanceof Error ? e.message : "Server error";
     return NextResponse.json({ error: message }, { status: 503 });

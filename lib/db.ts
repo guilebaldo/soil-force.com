@@ -1,5 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 import { PENDING_PAYMENT_HOLD_MINUTES } from "./config";
+import type { BookingType, PaymentOption } from "./booking-types";
 
 export type ReservationStatus = "pending_payment" | "confirmed" | "cancelled";
 
@@ -17,6 +18,10 @@ export type Reservation = {
   latitude: number | null;
   longitude: number | null;
   notes: string | null;
+  booking_type: BookingType;
+  payment_option: PaymentOption;
+  quoted_total_cents: number | null;
+  amount_paid_cents: number | null;
   deposit_cents: number;
   stripe_checkout_session_id: string | null;
   stripe_payment_intent_id: string | null;
@@ -25,6 +30,12 @@ export type Reservation = {
   credit_applied_cents: number | null;
   remaining_balance_cents: number | null;
   hired_at: string | null;
+  cash_collected_at: string | null;
+};
+
+export type AppSettings = {
+  full_trailer_price_cents: number | null;
+  updated_at: string;
 };
 
 function sql() {
@@ -65,6 +76,56 @@ export async function ensureSchema(): Promise<void> {
   await db`CREATE INDEX IF NOT EXISTS reservations_stripe_session_idx ON reservations (stripe_checkout_session_id)`;
   await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION`;
   await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION`;
+  await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS booking_type TEXT NOT NULL DEFAULT 'visit'`;
+  await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS payment_option TEXT NOT NULL DEFAULT 'deposit'`;
+  await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS quoted_total_cents INTEGER`;
+  await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS amount_paid_cents INTEGER`;
+  await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS cash_collected_at TIMESTAMPTZ`;
+
+  await db`
+    CREATE TABLE IF NOT EXISTS app_settings (
+      id TEXT PRIMARY KEY,
+      full_trailer_price_cents INTEGER,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+  await db`
+    INSERT INTO app_settings (id)
+    VALUES ('default')
+    ON CONFLICT (id) DO NOTHING
+  `;
+}
+
+export async function getAppSettings(): Promise<AppSettings> {
+  await ensureSchema();
+  const db = sql();
+  const rows = await db`SELECT * FROM app_settings WHERE id = 'default' LIMIT 1`;
+  const row = rows[0];
+  if (!row) {
+    return { full_trailer_price_cents: null, updated_at: new Date().toISOString() };
+  }
+  return {
+    full_trailer_price_cents:
+      row.full_trailer_price_cents != null ? Number(row.full_trailer_price_cents) : null,
+    updated_at: new Date(String(row.updated_at)).toISOString(),
+  };
+}
+
+export async function setFullTrailerPriceCents(priceCents: number | null): Promise<AppSettings> {
+  await ensureSchema();
+  const db = sql();
+  const rows = await db`
+    UPDATE app_settings
+    SET full_trailer_price_cents = ${priceCents}, updated_at = NOW()
+    WHERE id = 'default'
+    RETURNING *
+  `;
+  const row = rows[0];
+  return {
+    full_trailer_price_cents:
+      row.full_trailer_price_cents != null ? Number(row.full_trailer_price_cents) : null,
+    updated_at: new Date(String(row.updated_at)).toISOString(),
+  };
 }
 
 export async function createReservation(input: {
@@ -78,19 +139,25 @@ export async function createReservation(input: {
   latitude?: number | null;
   longitude?: number | null;
   notes?: string;
-  depositCents: number;
+  bookingType: BookingType;
+  paymentOption: PaymentOption;
+  quotedTotalCents: number | null;
+  checkoutCents: number;
 }): Promise<Reservation> {
   await ensureSchema();
   const db = sql();
   const rows = await db`
     INSERT INTO reservations (
       id, visit_date, visit_time, customer_name, customer_email,
-      customer_phone, property_address, latitude, longitude, notes, deposit_cents, status
+      customer_phone, property_address, latitude, longitude, notes,
+      booking_type, payment_option, quoted_total_cents, deposit_cents, status
     ) VALUES (
       ${input.id}, ${input.visitDate}, ${input.visitTime}, ${input.customerName},
       ${input.customerEmail}, ${input.customerPhone}, ${input.propertyAddress},
       ${input.latitude ?? null}, ${input.longitude ?? null},
-      ${input.notes ?? null}, ${input.depositCents}, 'pending_payment'
+      ${input.notes ?? null},
+      ${input.bookingType}, ${input.paymentOption}, ${input.quotedTotalCents},
+      ${input.checkoutCents}, 'pending_payment'
     )
  returning *`;
   return mapRow(rows[0]);
@@ -128,12 +195,14 @@ export async function getReservationByCheckoutSession(
 export async function confirmReservationPayment(input: {
   id: string;
   paymentIntentId: string | null;
+  amountPaidCents: number;
 }): Promise<void> {
   const db = sql();
   await db`
     UPDATE reservations
     SET status = 'confirmed',
         stripe_payment_intent_id = ${input.paymentIntentId},
+        amount_paid_cents = ${input.amountPaidCents},
         updated_at = NOW()
     WHERE id = ${input.id} AND status = 'pending_payment'
   `;
@@ -149,6 +218,58 @@ export async function listReservations(): Promise<Reservation[]> {
   return rows.map(mapRow);
 }
 
+export async function updateServiceTotal(input: {
+  id: string;
+  serviceTotalCents: number;
+}): Promise<Reservation | null> {
+  const db = sql();
+  const existing = await getReservationById(input.id);
+  if (!existing || existing.status !== "confirmed") return null;
+
+  const prepaid = existing.amount_paid_cents ?? existing.deposit_cents;
+  const credit = Math.min(prepaid, input.serviceTotalCents);
+  const remaining = Math.max(0, input.serviceTotalCents - credit);
+
+  const rows = await db`
+    UPDATE reservations
+    SET job_price_cents = ${input.serviceTotalCents},
+        credit_applied_cents = ${credit},
+        remaining_balance_cents = ${remaining},
+        updated_at = NOW()
+    WHERE id = ${input.id} AND status = 'confirmed'
+    RETURNING *
+  `;
+  return rows[0] ? mapRow(rows[0]) : null;
+}
+
+export async function markServiceCompleted(id: string): Promise<Reservation | null> {
+  const db = sql();
+  const rows = await db`
+    UPDATE reservations
+    SET hired = TRUE,
+        hired_at = COALESCE(hired_at, NOW()),
+        updated_at = NOW()
+    WHERE id = ${id} AND status = 'confirmed'
+    RETURNING *
+  `;
+  return rows[0] ? mapRow(rows[0]) : null;
+}
+
+export async function markCashCollected(id: string): Promise<Reservation | null> {
+  const db = sql();
+  const rows = await db`
+    UPDATE reservations
+    SET cash_collected_at = NOW(),
+        hired = TRUE,
+        hired_at = COALESCE(hired_at, NOW()),
+        updated_at = NOW()
+    WHERE id = ${id} AND status = 'confirmed'
+    RETURNING *
+  `;
+  return rows[0] ? mapRow(rows[0]) : null;
+}
+
+/** @deprecated use updateServiceTotal — kept for compatibility */
 export async function markHired(input: {
   id: string;
   jobPriceCents: number;
@@ -191,6 +312,8 @@ export async function getBookedSlots(
 
 function mapRow(row: Record<string, unknown>): Reservation {
   const visitDateRaw = row.visit_date;
+  const bookingTypeRaw = row.booking_type;
+  const paymentOptionRaw = row.payment_option;
   return {
     id: String(row.id),
     created_at: new Date(String(row.created_at)).toISOString(),
@@ -208,6 +331,13 @@ function mapRow(row: Record<string, unknown>): Reservation {
     latitude: row.latitude != null ? Number(row.latitude) : null,
     longitude: row.longitude != null ? Number(row.longitude) : null,
     notes: row.notes != null ? String(row.notes) : null,
+    booking_type:
+      bookingTypeRaw === "full_trailer" ? "full_trailer" : "visit",
+    payment_option: paymentOptionRaw === "full" ? "full" : "deposit",
+    quoted_total_cents:
+      row.quoted_total_cents != null ? Number(row.quoted_total_cents) : null,
+    amount_paid_cents:
+      row.amount_paid_cents != null ? Number(row.amount_paid_cents) : null,
     deposit_cents: Number(row.deposit_cents),
     stripe_checkout_session_id: row.stripe_checkout_session_id
       ? String(row.stripe_checkout_session_id)
@@ -226,6 +356,13 @@ function mapRow(row: Record<string, unknown>): Reservation {
         : null,
     hired_at: row.hired_at
       ? new Date(row.hired_at instanceof Date ? row.hired_at : String(row.hired_at)).toISOString()
+      : null,
+    cash_collected_at: row.cash_collected_at
+      ? new Date(
+          row.cash_collected_at instanceof Date
+            ? row.cash_collected_at
+            : String(row.cash_collected_at)
+        ).toISOString()
       : null,
   };
 }

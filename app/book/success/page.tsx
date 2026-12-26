@@ -2,6 +2,12 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { bookingTypeLabel } from "@/lib/booking-types";
+import type { BookingType } from "@/lib/booking-types";
+
+function formatUsd(cents: number) {
+  return `$${(cents / 100).toFixed(2)}`;
+}
 
 function SuccessContent() {
   const params = useSearchParams();
@@ -11,6 +17,9 @@ function SuccessContent() {
     visitDate?: string;
     visitTime?: string;
     customerName?: string;
+    amountPaidCents?: number;
+    bookingType?: string;
+    paymentOption?: string;
   }>({});
 
   useEffect(() => {
@@ -26,11 +35,18 @@ function SuccessContent() {
           visitDate: data.visitDate,
           visitTime: data.visitTime,
           customerName: data.customerName,
+          amountPaidCents: data.amountPaidCents ?? data.depositCents,
+          bookingType: data.bookingType,
+          paymentOption: data.paymentOption,
         });
         setState(data.status === "confirmed" ? "confirmed" : "pending");
       })
       .catch(() => setState("error"));
   }, [sessionId]);
+
+  const bookingType: BookingType =
+    details.bookingType === "full_trailer" ? "full_trailer" : "visit";
+  const prepaid = details.amountPaidCents;
 
   return (
     <main className="container py-5 text-center" style={{ maxWidth: 560 }}>
@@ -39,18 +55,32 @@ function SuccessContent() {
         <>
           <i className="fas fa-circle-check fa-3x mb-3" style={{ color: "var(--green-mid)" }} />
           <h1 className="h2" style={{ fontFamily: "Playfair Display, serif", color: "var(--green-deep)" }}>
-            Visit confirmed
+            Appointment confirmed
           </h1>
           <p>
-            Thanks{details.customerName ? `, ${details.customerName}` : ""}! Your deposit was received and your visit
-            is booked for{" "}
+            Thanks{details.customerName ? `, ${details.customerName}` : ""}!{" "}
+            {prepaid != null ? (
+              <>
+                We received your online payment of <strong>{formatUsd(prepaid)}</strong>.
+              </>
+            ) : (
+              <>Your payment was received.</>
+            )}{" "}
+            Your <strong>{bookingTypeLabel(bookingType).toLowerCase()}</strong> is booked for{" "}
             <strong>
               {details.visitDate} at {details.visitTime}
-            </strong>
-            .
+            </strong>{" "}
+            (15-minute appointment slot).
           </p>
           <p className="text-muted">
-            If you hire Soil Force for the work, your visit deposit will be credited toward your project total.
+            {details.paymentOption === "full" ? (
+              <>You paid in full online for this Full Trailer Load. We will see you at the scheduled time.</>
+            ) : (
+              <>
+                Your prepaid amount will be <strong>deducted from the cash payment</strong> when service is
+                completed. You pay any remaining balance in cash on site.
+              </>
+            )}
           </p>
           <a href="/" className="btn btn-success rounded-pill px-4">
             Back to home

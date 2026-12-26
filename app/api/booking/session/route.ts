@@ -26,11 +26,15 @@ export async function GET(request: NextRequest) {
           typeof session.payment_intent === "string"
             ? session.payment_intent
             : session.payment_intent?.id ?? null;
+        const amountPaidCents =
+          session.amount_total != null ? Number(session.amount_total) : reservation.deposit_cents;
         await confirmReservationPayment({
           id: reservation.id,
           paymentIntentId: pi,
+          amountPaidCents,
         });
         reservation.status = "confirmed";
+        reservation.amount_paid_cents = amountPaidCents;
       }
     }
 
@@ -39,6 +43,10 @@ export async function GET(request: NextRequest) {
       visitDate: reservation.visit_date,
       visitTime: reservation.visit_time,
       depositCents: reservation.deposit_cents,
+      amountPaidCents: reservation.amount_paid_cents,
+      bookingType: reservation.booking_type,
+      paymentOption: reservation.payment_option,
+      quotedTotalCents: reservation.quoted_total_cents,
       customerName: reservation.customer_name,
     });
   } catch (e) {
