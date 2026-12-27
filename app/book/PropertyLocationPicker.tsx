@@ -9,6 +9,7 @@ import {
 } from "react";
 import {
   getGoogleMapsApiKey,
+  importPlacesLibrary,
   loadGoogleMapsApi,
   SAN_ANTONIO_BOUNDS,
   SAN_ANTONIO_CENTER,
@@ -25,6 +26,13 @@ type Props = {
   value: PropertyLocationValue;
   onChange: (next: PropertyLocationValue) => void;
   disabled?: boolean;
+};
+
+type SuggestionItem = {
+  key: string;
+  primary: string;
+  secondary?: string;
+  suggestion: google.maps.places.AutocompleteSuggestion;
 };
 
 function geolocationMessage(code: number): string {
@@ -47,6 +55,7 @@ export function mapsPinConfirmationRequired(): boolean {
 export function PropertyLocationPicker({ value, onChange, disabled }: Props) {
   const apiKey = getGoogleMapsApiKey();
   const addressInputId = useId();
+  const listboxId = `${addressInputId}-suggestions`;
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const addressInputRef = useRef<HTMLInputElement>(null);
   const onChangeRef = useRef(onChange);
@@ -56,14 +65,20 @@ export function PropertyLocationPicker({ value, onChange, disabled }: Props) {
   const mapRef = useRef<google.maps.Map | null>(null);
   const markerRef = useRef<google.maps.Marker | null>(null);
   const geocoderRef = useRef<google.maps.Geocoder | null>(null);
-  const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
+  const sessionTokenRef = useRef<google.maps.places.AutocompleteSessionToken | null>(
+    null
+  );
   const skipAutocompleteSync = useRef(false);
+  const searchSeq = useRef(0);
 
   const [mapsReady, setMapsReady] = useState(false);
   const [mapsError, setMapsError] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   const [geocoding, setGeocoding] = useState(false);
   const [mapType, setMapType] = useState<"hybrid" | "roadmap">("roadmap");
+  const [suggestions, setSuggestions] = useState<SuggestionItem[]>([]);
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+  const [searching, setSearching] = useState(false);
 
   const hasPin =
     value.latitude != null &&
@@ -130,10 +145,16 @@ export function PropertyLocationPicker({ value, onChange, disabled }: Props) {
     [reverseGeocode]
   );
 
+  const resetSessionToken = useCallback(async () => {
+    const { AutocompleteSessionToken } = await importPlacesLibrary();
+    sessionTokenRef.current = new AutocompleteSessionToken();
+  }, []);
+
   useEffect(() => {
     if (!apiKey) return;
     let cancelled = false;
     loadGoogleMapsApi(apiKey)
+      .then(() => importPlacesLibrary())
       .then(() => {
         if (!cancelled) setMapsReady(true);
       })
@@ -146,6 +167,11 @@ export function PropertyLocationPicker({ value, onChange, disabled }: Props) {
       cancelled = true;
     };
   }, [apiKey]);
+
+  useEffect(() => {
+    if (!mapsReady) return;
+    void resetSessionToken();
+  }, [mapsReady, resetSessionToken]);
 
   useEffect(() => {
     if (!mapsReady || !mapContainerRef.current || mapRef.current) return;
@@ -182,51 +208,116 @@ export function PropertyLocationPicker({ value, onChange, disabled }: Props) {
     });
   }, [mapsReady, placePin]);
 
-  useEffect(() => {
-    if (!mapsReady || !addressInputRef.current || autocompleteRef.current) return;
-
-    const bounds = new google.maps.LatLngBounds(
-      { lat: SAN_ANTONIO_BOUNDS.south, lng: SAN_ANTONIO_BOUNDS.west },
-      { lat: SAN_ANTONIO_BOUNDS.north, lng: SAN_ANTONIO_BOUNDS.east }
-    );
-
-    const autocomplete = new google.maps.places.Autocomplete(addressInputRef.current, {
-      bounds,
-      strictBounds: false,
-      fields: ["formatted_address", "geometry"],
-      types: ["address"],
-    });
-    autocompleteRef.current = autocomplete;
-
-    autocomplete.addListener("place_changed", () => {
-      const place = autocomplete.getPlace();
-      const loc = place.geometry?.location;
-      const formatted = place.formatted_address ?? addressInputRef.current?.value ?? "";
-      if (!loc) {
-        onChangeRef.current({
-          ...valueRef.current,
-          address: formatted,
-          latitude: null,
-          longitude: null,
-          pinConfirmed: false,
-        });
+  const fetchSuggestions = useCallback(
+    async (input: string) => {
+      const trimmed = input.trim();
+      if (trimmed.length < 3) {
+        setSuggestions([]);
+        setSuggestionsOpen(false);
         return;
       }
-      skipAutocompleteSync.current = true;
-      const lat = loc.lat();
-      const lng = loc.lng();
-      onChangeRef.current({
-        address: formatted,
-        latitude: lat,
-        longitude: lng,
-        pinConfirmed: false,
-      });
-      placePin(lat, lng, { skipReverseGeocode: true });
-      requestAnimationFrame(() => {
-        skipAutocompleteSync.current = false;
-      });
-    });
-  }, [mapsReady, placePin]);
+
+      const seq = ++searchSeq.current;
+      setSearching(true);
+      try {
+        const { AutocompleteSuggestion, AutocompleteSessionToken } =
+          await importPlacesLibrary();
+        if (!sessionTokenRef.current) {
+          sessionTokenRef.current = new AutocompleteSessionToken();
+        }
+
+        const { suggestions: raw } =
+          await AutocompleteSuggestion.fetchAutocompleteSuggestions({
+            input: trimmed,
+            sessionToken: sessionTokenRef.current,
+            includedRegionCodes: ["us"],
+            includedPrimaryTypes: ["street_address", "premise", "subpremise"],
+            locationBias: {
+              north: SAN_ANTONIO_BOUNDS.north,
+              south: SAN_ANTONIO_BOUNDS.south,
+              east: SAN_ANTONIO_BOUNDS.east,
+              west: SAN_ANTONIO_BOUNDS.west,
+            },
+          });
+
+        if (seq !== searchSeq.current) return;
+
+        const items: SuggestionItem[] = [];
+        raw.forEach((suggestion, index) => {
+          const prediction = suggestion.placePrediction;
+          if (!prediction) return;
+          const primary = prediction.mainText?.text ?? prediction.text.text ?? "Address";
+          const item: SuggestionItem = {
+            key: `${index}-${primary}`,
+            primary,
+            suggestion,
+          };
+          const secondary = prediction.secondaryText?.text;
+          if (secondary) item.secondary = secondary;
+          items.push(item);
+        });
+
+        setSuggestions(items);
+        setSuggestionsOpen(items.length > 0);
+      } catch {
+        if (seq === searchSeq.current) {
+          setSuggestions([]);
+          setSuggestionsOpen(false);
+        }
+      } finally {
+        if (seq === searchSeq.current) setSearching(false);
+      }
+    },
+    []
+  );
+
+  const selectSuggestion = useCallback(
+    async (item: SuggestionItem) => {
+      setSuggestionsOpen(false);
+      setSuggestions([]);
+      try {
+        const prediction = item.suggestion.placePrediction;
+        if (!prediction) return;
+        const place = prediction.toPlace();
+        await place.fetchFields({
+          fields: ["formattedAddress", "location", "displayName"],
+        });
+
+        const formatted =
+          place.formattedAddress ?? place.displayName ?? item.primary;
+        const loc = place.location;
+        if (!loc) {
+          onChangeRef.current({
+            ...valueRef.current,
+            address: formatted,
+            pinConfirmed: false,
+          });
+          return;
+        }
+
+        const lat = loc.lat();
+        const lng = loc.lng();
+        skipAutocompleteSync.current = true;
+        if (addressInputRef.current) {
+          addressInputRef.current.value = formatted;
+        }
+        onChangeRef.current({
+          address: formatted,
+          latitude: lat,
+          longitude: lng,
+          pinConfirmed: false,
+        });
+        placePin(lat, lng, { skipReverseGeocode: true });
+        await resetSessionToken();
+        requestAnimationFrame(() => {
+          skipAutocompleteSync.current = false;
+        });
+      } catch {
+        setMapsError("Could not load address details. Try again or pick on the map.");
+      }
+    },
+    [placePin, resetSessionToken]
+  );
 
   useEffect(() => {
     const map = mapRef.current;
@@ -285,38 +376,82 @@ export function PropertyLocationPicker({ value, onChange, disabled }: Props) {
   }
 
   return (
-    <div className="col-12">
+    <div className="col-12 min-w-0">
       <label className="form-label fw-semibold" htmlFor={addressInputId}>
         Property address *
       </label>
-      <div className="d-flex flex-column flex-sm-row gap-2 mb-2 min-w-0">
-        <input
-          ref={addressInputRef}
-          id={addressInputId}
-          name="address"
-          className="form-control min-w-0 flex-grow-1"
-          required
-          defaultValue={value.address}
-          placeholder="Search street address — San Antonio area"
-          autoComplete="street-address"
-          disabled={disabled || !mapsReady}
-          onChange={(e) => {
-            if (skipAutocompleteSync.current) return;
-            onChange({
-              ...value,
-              address: e.target.value,
-              pinConfirmed: false,
-            });
-          }}
-        />
-        <button
-          type="button"
-          className="btn btn-outline-success text-nowrap"
-          onClick={useCurrentLocation}
-          disabled={disabled || locating || !mapsReady}
-        >
-          {locating ? "Locating…" : "Use my current location"}
-        </button>
+      <div className="address-search-wrap min-w-0 mb-2">
+        <div className="d-flex flex-column flex-sm-row gap-2 min-w-0">
+          <div className="position-relative flex-grow-1 min-w-0">
+            <input
+              ref={addressInputRef}
+              id={addressInputId}
+              name="address"
+              className="form-control min-w-0"
+              required
+              defaultValue={value.address}
+              placeholder="Search street address — San Antonio area"
+              autoComplete="off"
+              role="combobox"
+              aria-expanded={suggestionsOpen}
+              aria-controls={listboxId}
+              aria-autocomplete="list"
+              disabled={disabled || !mapsReady}
+              onChange={(e) => {
+                if (skipAutocompleteSync.current) return;
+                const v = e.target.value;
+                onChange({
+                  ...value,
+                  address: v,
+                  pinConfirmed: false,
+                });
+                void fetchSuggestions(v);
+              }}
+              onFocus={() => {
+                if (suggestions.length > 0) setSuggestionsOpen(true);
+              }}
+              onBlur={() => {
+                setTimeout(() => setSuggestionsOpen(false), 150);
+              }}
+            />
+            {suggestionsOpen && suggestions.length > 0 && (
+              <ul
+                id={listboxId}
+                className="places-suggestions-list"
+                role="listbox"
+              >
+                {suggestions.map((item) => (
+                  <li key={item.key}>
+                    <button
+                      type="button"
+                      className="places-suggestion-btn"
+                      role="option"
+                      aria-selected={false}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => void selectSuggestion(item)}
+                    >
+                      <span className="places-suggestion-primary">{item.primary}</span>
+                      {item.secondary && (
+                        <span className="places-suggestion-secondary">{item.secondary}</span>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <button
+            type="button"
+            className="btn btn-outline-success text-nowrap"
+            onClick={useCurrentLocation}
+            disabled={disabled || locating || !mapsReady}
+          >
+            {locating ? "Locating…" : "Use my current location"}
+          </button>
+        </div>
+        {searching && (
+          <p className="form-text small text-muted mb-0 mt-1">Searching addresses…</p>
+        )}
       </div>
 
       {mapsError && (

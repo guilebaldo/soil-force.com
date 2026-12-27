@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { confirmReservationPayment, getReservationById } from "@/lib/db";
+import { trySendBookingConfirmationEmail } from "@/lib/send-booking-confirmation";
 import { getStripe } from "@/lib/stripe";
 
 export const runtime = "nodejs";
@@ -47,6 +48,7 @@ export async function POST(request: NextRequest) {
           amountPaidCents,
         });
       }
+      await trySendBookingConfirmationEmail(reservationId);
     }
   }
 

@@ -20,13 +20,16 @@ Copy `.env.example` to `.env.local` for local dev. In Vercel, set the same varia
 | `NEXT_PUBLIC_APP_URL` | Recommended | Canonical URL for Stripe redirect URLs |
 | `VISIT_DEPOSIT_USD` / `NEXT_PUBLIC_VISIT_DEPOSIT_USD` | Optional | Default `50` |
 | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Optional (recommended) | Interactive map pin on `/book`; manual address still works if unset |
+| `RESEND_API_KEY` | Recommended | Booking confirmation + My Bookings magic-link emails via [Resend](https://resend.com) |
+| `EMAIL_FROM` | Optional | From address for Resend (default dev sender if unset) |
+| `CUSTOMER_SESSION_SECRET` | Optional | Signs `sf_customer_session` cookie for `/my-bookings` |
 
 ## Google Maps (location confirmation on `/book`)
 
 1. In [Google Cloud Console](https://console.cloud.google.com/google/maps-apis), create or select a project for Soil Force.
 2. Enable these APIs for the same project:
    - **Maps JavaScript API**
-   - **Places API**
+   - **Places API (New)** (not the legacy Places API)
    - **Geocoding API**
 3. Create an API key (Credentials → Create credentials → API key).
 4. Restrict the key for production use:
@@ -35,7 +38,7 @@ Copy `.env.example` to `.env.local` for local dev. In Vercel, set the same varia
      - `https://soil-force.vercel.app/*`
      - `https://soil-force.com/*`
      - `http://localhost:3000/*` (local dev)
-   - **API restrictions**: restrict to Maps JavaScript API, Places API, and Geocoding API only.
+   - **API restrictions**: restrict to Maps JavaScript API, Places API (New), and Geocoding API only.
 5. Set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` in Vercel (Preview and Production) and in `.env.local` for local dev.
 
 If the key is missing, the booking form still accepts a typed address and builds/deploy without error.
@@ -60,6 +63,8 @@ npm run db:init
 4. For local testing: `stripe listen --forward-to localhost:3000/api/webhooks/stripe`
 
 Bookings stay **pending** until payment succeeds. The success page also polls Stripe once as a fallback if the webhook is delayed.
+
+After payment, customers receive a **confirmation email** (when `RESEND_API_KEY` is set). They can also open **My Bookings** (`/my-bookings`) — passwordless sign-in via email magic link or 6-digit code.
 
 ## Admin
 

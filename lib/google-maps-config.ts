@@ -16,11 +16,17 @@ export function getGoogleMapsApiKey(): string | undefined {
 
 let loadPromise: Promise<void> | null = null;
 
+/** Bootstrap Maps JS (Places API New via importLibrary — no legacy places library). */
 export function loadGoogleMapsApi(apiKey: string): Promise<void> {
   if (typeof window === "undefined") {
     return Promise.reject(new Error("Google Maps can only load in the browser"));
   }
-  if (window.google?.maps?.Map) {
+
+  const ready = () =>
+    typeof google !== "undefined" &&
+    typeof google.maps?.importLibrary === "function";
+
+  if (ready()) {
     return Promise.resolve();
   }
   if (loadPromise) {
@@ -31,9 +37,12 @@ export function loadGoogleMapsApi(apiKey: string): Promise<void> {
     const id = "soil-force-google-maps";
     const existing = document.getElementById(id) as HTMLScriptElement | null;
     if (existing) {
-      existing.addEventListener("load", () => resolve());
-      existing.addEventListener("error", () => reject(new Error("Failed to load Google Maps")));
-      if (window.google?.maps?.Map) resolve();
+      const onReady = () => {
+        if (ready()) resolve();
+        else reject(new Error("Google Maps failed to initialize"));
+      };
+      existing.addEventListener("load", onReady, { once: true });
+      if (ready()) resolve();
       return;
     }
 
@@ -41,8 +50,23 @@ export function loadGoogleMapsApi(apiKey: string): Promise<void> {
     script.id = id;
     script.async = true;
     script.defer = true;
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&libraries=places`;
-    script.onload = () => resolve();
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&loading=async`;
+    script.onload = () => {
+      const deadline = Date.now() + 10_000;
+      const tick = () => {
+        if (ready()) {
+          resolve();
+          return;
+        }
+        if (Date.now() > deadline) {
+          loadPromise = null;
+          reject(new Error("Google Maps failed to initialize"));
+          return;
+        }
+        requestAnimationFrame(tick);
+      };
+      tick();
+    };
     script.onerror = () => {
       loadPromise = null;
       reject(new Error("Failed to load Google Maps"));
@@ -51,4 +75,9 @@ export function loadGoogleMapsApi(apiKey: string): Promise<void> {
   });
 
   return loadPromise;
+}
+
+export async function importPlacesLibrary(): Promise<google.maps.PlacesLibrary> {
+  await loadGoogleMapsApi(getGoogleMapsApiKey()!);
+  return google.maps.importLibrary("places") as Promise<google.maps.PlacesLibrary>;
 }

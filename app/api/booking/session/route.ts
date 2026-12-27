@@ -35,6 +35,10 @@ export async function GET(request: NextRequest) {
         });
         reservation.status = "confirmed";
         reservation.amount_paid_cents = amountPaidCents;
+        const { trySendBookingConfirmationEmail } = await import(
+          "@/lib/send-booking-confirmation"
+        );
+        await trySendBookingConfirmationEmail(reservation.id);
       }
     }
 

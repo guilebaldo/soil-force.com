@@ -85,6 +85,9 @@ function SuccessContent() {
               </>
             )}
           </p>
+          <p className="mb-3">
+            <a href="/my-bookings">View or manage your bookings</a> with the email you used at checkout.
+          </p>
           <a href="/" className="btn btn-success rounded-pill px-4">
             Back to home
           </a>

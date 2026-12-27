@@ -281,6 +281,57 @@
   background: #f3f5f3;
 }
 
+.address-search-wrap {
+  max-width: 100%;
+}
+
+.places-suggestions-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: #fff;
+  border: 1px solid rgba(45, 122, 79, 0.2);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(26, 77, 46, 0.12);
+  max-height: 240px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.places-suggestion-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.places-suggestion-btn:hover,
+.places-suggestion-btn:focus {
+  background: rgba(45, 122, 79, 0.08);
+}
+
+.places-suggestion-primary {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.places-suggestion-secondary {
+  display: block;
+  font-size: 0.78rem;
+  color: #6b7a6b;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 430px) {
   .book-nav .btn {
     padding-left: 12px;

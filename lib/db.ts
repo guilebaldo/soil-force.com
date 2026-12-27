@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import { neon } from "@neondatabase/serverless";
 import { PENDING_PAYMENT_HOLD_MINUTES } from "./config";
 import type { BookingType, PaymentOption } from "./booking-types";
@@ -31,6 +32,17 @@ export type Reservation = {
   remaining_balance_cents: number | null;
   hired_at: string | null;
   cash_collected_at: string | null;
+  confirmation_email_sent_at: string | null;
+};
+
+export type CustomerLoginTokenRow = {
+  id: string;
+  email: string;
+  magic_token_hash: string;
+  code_hash: string | null;
+  expires_at: string;
+  used_at: string | null;
+  created_at: string;
 };
 
 export type AppSettings = {
@@ -81,6 +93,21 @@ export async function ensureSchema(): Promise<void> {
   await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS quoted_total_cents INTEGER`;
   await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS amount_paid_cents INTEGER`;
   await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS cash_collected_at TIMESTAMPTZ`;
+  await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS confirmation_email_sent_at TIMESTAMPTZ`;
+
+  await db`
+    CREATE TABLE IF NOT EXISTS customer_login_tokens (
+      id TEXT PRIMARY KEY,
+      email TEXT NOT NULL,
+      magic_token_hash TEXT NOT NULL,
+      code_hash TEXT,
+      expires_at TIMESTAMPTZ NOT NULL,
+      used_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+  await db`CREATE INDEX IF NOT EXISTS customer_login_tokens_email_idx ON customer_login_tokens (email)`;
+  await db`CREATE INDEX IF NOT EXISTS customer_login_tokens_magic_hash_idx ON customer_login_tokens (magic_token_hash)`;
 
   await db`
     CREATE TABLE IF NOT EXISTS app_settings (
@@ -205,6 +232,119 @@ export async function confirmReservationPayment(input: {
         amount_paid_cents = ${input.amountPaidCents},
         updated_at = NOW()
     WHERE id = ${input.id} AND status = 'pending_payment'
+  `;
+}
+
+export async function clearConfirmationEmailClaim(
+  reservationId: string
+): Promise<void> {
+  const db = sql();
+  await db`
+    UPDATE reservations
+    SET confirmation_email_sent_at = NULL, updated_at = NOW()
+    WHERE id = ${reservationId}
+  `;
+}
+
+export async function claimConfirmationEmailSend(
+  reservationId: string
+): Promise<Reservation | null> {
+  await ensureSchema();
+  const db = sql();
+  const rows = await db`
+    UPDATE reservations
+    SET confirmation_email_sent_at = NOW(), updated_at = NOW()
+    WHERE id = ${reservationId}
+      AND status = 'confirmed'
+      AND confirmation_email_sent_at IS NULL
+    RETURNING *
+  `;
+  return rows[0] ? mapRow(rows[0]) : null;
+}
+
+export async function listReservationsByCustomerEmail(
+  email: string
+): Promise<Reservation[]> {
+  await ensureSchema();
+  const db = sql();
+  const normalized = email.trim().toLowerCase();
+  const rows = await db`
+    SELECT * FROM reservations
+    WHERE LOWER(customer_email) = ${normalized}
+    ORDER BY visit_date DESC, visit_time DESC, created_at DESC
+  `;
+  return rows.map(mapRow);
+}
+
+export async function insertCustomerLoginToken(input: {
+  email: string;
+  magicTokenHash: string;
+  codeHash: string | null;
+  expiresAt: Date;
+}): Promise<void> {
+  await ensureSchema();
+  const db = sql();
+  const id = randomUUID();
+  await db`
+    INSERT INTO customer_login_tokens (
+      id, email, magic_token_hash, code_hash, expires_at
+    ) VALUES (
+      ${id}, ${input.email}, ${input.magicTokenHash}, ${input.codeHash},
+      ${input.expiresAt.toISOString()}
+    )
+  `;
+}
+
+export async function countRecentLoginTokensForEmail(email: string): Promise<number> {
+  await ensureSchema();
+  const db = sql();
+  const rows = await db`
+    SELECT COUNT(*)::int AS c FROM customer_login_tokens
+    WHERE email = ${email}
+      AND created_at > NOW() - INTERVAL '1 hour'
+  `;
+  return Number(rows[0]?.c ?? 0);
+}
+
+export async function findValidLoginTokenByMagicHash(
+  hash: string
+): Promise<CustomerLoginTokenRow | null> {
+  await ensureSchema();
+  const db = sql();
+  const rows = await db`
+    SELECT * FROM customer_login_tokens
+    WHERE magic_token_hash = ${hash}
+      AND used_at IS NULL
+      AND expires_at > NOW()
+    LIMIT 1
+  `;
+  return rows[0] ? mapLoginTokenRow(rows[0]) : null;
+}
+
+export async function findValidLoginTokenByEmailAndCodeHash(
+  email: string,
+  codeHash: string
+): Promise<CustomerLoginTokenRow | null> {
+  await ensureSchema();
+  const db = sql();
+  const rows = await db`
+    SELECT * FROM customer_login_tokens
+    WHERE email = ${email}
+      AND code_hash = ${codeHash}
+      AND used_at IS NULL
+      AND expires_at > NOW()
+    ORDER BY created_at DESC
+    LIMIT 1
+  `;
+  return rows[0] ? mapLoginTokenRow(rows[0]) : null;
+}
+
+export async function markCustomerLoginTokenUsed(id: string): Promise<void> {
+  const db = sql();
+  await db`
+    UPDATE customer_login_tokens
+    SET used_at = NOW()
+    WHERE id = ${id} AND used_at IS NULL
   `;
 }
 
@@ -386,5 +526,24 @@ function mapRow(row: Record<string, unknown>): Reservation {
             : String(row.cash_collected_at)
         ).toISOString()
       : null,
+    confirmation_email_sent_at: row.confirmation_email_sent_at
+      ? new Date(
+          row.confirmation_email_sent_at instanceof Date
+            ? row.confirmation_email_sent_at
+            : String(row.confirmation_email_sent_at)
+        ).toISOString()
+      : null,
+  };
+}
+
+function mapLoginTokenRow(row: Record<string, unknown>): CustomerLoginTokenRow {
+  return {
+    id: String(row.id),
+    email: String(row.email),
+    magic_token_hash: String(row.magic_token_hash),
+    code_hash: row.code_hash != null ? String(row.code_hash) : null,
+    expires_at: new Date(String(row.expires_at)).toISOString(),
+    used_at: row.used_at ? new Date(String(row.used_at)).toISOString() : null,
+    created_at: new Date(String(row.created_at)).toISOString(),
   };
 }

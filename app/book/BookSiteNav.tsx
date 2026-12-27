@@ -14,7 +14,8 @@ export function BookSiteNav() {
             height={40}
           />
         </a>
-        <div className="ms-auto d-flex gap-3 align-items-center">
+        <div className="ms-auto d-flex flex-wrap gap-2 gap-sm-3 align-items-center">
+          <a href="/my-bookings">My Bookings</a>
           <a href="/">Home</a>
           <a href="tel:+17262343062" className="btn btn-success rounded-pill px-3">
             (726) 234-3062
