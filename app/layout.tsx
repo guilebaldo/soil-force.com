@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { SiteCtaBar } from "./components/SiteCtaBar";
+import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Soil Force | Organic Lawn Care San Antonio",
@@ -13,8 +15,15 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="sf-root">
+      <head>
+        <link
+          rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+        />
+      </head>
       <body style={{ margin: 0 }} className="sf-root">
         {children}
+        <SiteCtaBar />
       </body>
     </html>
   );

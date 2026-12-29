@@ -5,6 +5,8 @@ import { useSearchParams } from "next/navigation";
 import {
   PropertyLocationPicker,
   mapsPinConfirmationRequired,
+  PROPERTY_ADDRESS_FIELD_ID,
+  type LocationFieldValidation,
   type PropertyLocationValue,
 } from "./PropertyLocationPicker";
 import { getGoogleMapsApiKey } from "@/lib/google-maps-config";
@@ -23,6 +25,49 @@ const VISIT_DEPOSIT_CENTS = Math.round(VISIT_DEPOSIT_USD * 100);
 
 function formatUsdFromCents(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`;
+}
+
+type BookFieldKey =
+  | "visitDate"
+  | "visitTime"
+  | "paymentOption"
+  | "name"
+  | "phone"
+  | "email"
+  | "address"
+  | "locationPin"
+  | "pinConfirm";
+
+const BOOK_FIELD_ORDER: BookFieldKey[] = [
+  "visitDate",
+  "visitTime",
+  "paymentOption",
+  "name",
+  "phone",
+  "email",
+  "address",
+  "locationPin",
+  "pinConfirm",
+];
+
+function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
+function scrollToBookField(key: BookFieldKey): void {
+  const el = document.querySelector(`[data-book-field="${key}"]`);
+  if (!(el instanceof HTMLElement)) return;
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  const focusable = el.querySelector<HTMLElement>(
+    'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])'
+  );
+  if (focusable) {
+    focusable.focus({ preventScroll: true });
+    return;
+  }
+  if (key === "visitDate" || key === "locationPin") {
+    el.focus({ preventScroll: true });
+  }
 }
 
 function BookVisitForm() {
@@ -49,8 +94,29 @@ function BookVisitForm() {
   const [bookingType, setBookingType] = useState<BookingType>("visit");
   const [paymentOption, setPaymentOption] = useState<PaymentOption>("deposit");
   const [fullTrailerPriceCents, setFullTrailerPriceCents] = useState<number | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<BookFieldKey, string>>>({});
+  const [validationSummary, setValidationSummary] = useState<string | null>(null);
 
   const mapsEnabled = Boolean(getGoogleMapsApiKey());
+  const mapsPinRequired = mapsEnabled && mapsPinConfirmationRequired();
+
+  const clearFieldError = useCallback((key: BookFieldKey) => {
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+    setValidationSummary(null);
+  }, []);
+
+  const locationValidation = useMemo((): LocationFieldValidation | undefined => {
+    const v: LocationFieldValidation = {};
+    if (fieldErrors.address) v.address = fieldErrors.address;
+    if (fieldErrors.locationPin) v.locationPin = fieldErrors.locationPin;
+    if (fieldErrors.pinConfirm) v.pinConfirm = fieldErrors.pinConfirm;
+    return Object.keys(v).length ? v : undefined;
+  }, [fieldErrors]);
 
   useEffect(() => {
     fetch("/api/booking/settings")
@@ -116,38 +182,70 @@ function BookVisitForm() {
     e.preventDefault();
     setError(null);
 
-    const address = location.address.trim() || String(new FormData(e.currentTarget).get("address") ?? "").trim();
-    if (mapsEnabled && mapsPinConfirmationRequired()) {
-      if (location.latitude == null || location.longitude == null) {
-        setError("Please search for your address or drop a pin on the map to mark your property.");
-        return;
-      }
-      if (!location.pinConfirmed) {
-        setError("Please confirm that the pin marks your property location before continuing to payment.");
-        return;
-      }
-    }
+    const fd = new FormData(e.currentTarget);
+    const name = String(fd.get("name") ?? "").trim();
+    const email = String(fd.get("email") ?? "").trim();
+    const phone = String(fd.get("phone") ?? "").trim();
+    const address =
+      location.address.trim() || String(fd.get("address") ?? "").trim();
+
+    const nextErrors: Partial<Record<BookFieldKey, string>> = {};
 
     if (!visitDate) {
-      setError("Please select an available date on the calendar.");
+      nextErrors.visitDate = "Select an appointment date on the calendar.";
+    }
+    if (!visitTime) {
+      nextErrors.visitTime = "Choose a 15-minute appointment time.";
+    }
+    if (
+      bookingType === "full_trailer" &&
+      paymentOption === "full" &&
+      fullTrailerPriceCents == null
+    ) {
+      nextErrors.paymentOption = `Full online payment is not available yet. Choose the $${VISIT_DEPOSIT_USD} deposit.`;
+    }
+    if (!name) {
+      nextErrors.name = "Enter your name.";
+    }
+    if (!phone) {
+      nextErrors.phone = "Enter your phone number.";
+    }
+    if (!email) {
+      nextErrors.email = "Enter your email address.";
+    } else if (!isValidEmail(email)) {
+      nextErrors.email = "Enter a valid email address.";
+    }
+    if (!address) {
+      nextErrors.address = "Enter your property street address.";
+    }
+    if (mapsPinRequired) {
+      if (location.latitude == null || location.longitude == null) {
+        nextErrors.locationPin =
+          "Search for your address, use GPS, or drop a pin on the map.";
+      } else if (!location.pinConfirmed) {
+        nextErrors.pinConfirm =
+          "Check the box to confirm the pin marks your property.";
+      }
+    }
+
+    const firstMissing = BOOK_FIELD_ORDER.find((key) => nextErrors[key]);
+    if (firstMissing) {
+      setFieldErrors(nextErrors);
+      setValidationSummary("Please complete the highlighted fields below.");
+      scrollToBookField(firstMissing);
       return;
     }
 
-    if (bookingType === "full_trailer" && paymentOption === "full" && fullTrailerPriceCents == null) {
-      setError(
-        `Full online payment for the ${FULL_TRAILER_VOLUME_LABEL} Full Trailer is not available yet. Choose the $50 deposit — pay in cash at completion with the deposit deducted.`
-      );
-      return;
-    }
+    setFieldErrors({});
+    setValidationSummary(null);
 
     setSubmitting(true);
-    const fd = new FormData(e.currentTarget);
     const payload = {
       visitDate,
       visitTime,
-      name: String(fd.get("name") ?? ""),
-      email: String(fd.get("email") ?? ""),
-      phone: String(fd.get("phone") ?? ""),
+      name,
+      email,
+      phone,
       address,
       latitude: location.latitude ?? undefined,
       longitude: location.longitude ?? undefined,
@@ -184,9 +282,9 @@ function BookVisitForm() {
       )}
 
       <div className="book-card">
-        <form onSubmit={onSubmit}>
+        <form onSubmit={onSubmit} noValidate>
           <div className="row g-3">
-            <div className="col-12">
+            <div className="col-12" data-book-field="bookingType">
               <label className="form-label fw-semibold">What are you booking? *</label>
               <div className="booking-type-grid">
                 {(["visit", "full_trailer"] as BookingType[]).map((type) => (
@@ -199,7 +297,10 @@ function BookVisitForm() {
                       name="bookingType"
                       value={type}
                       checked={bookingType === type}
-                      onChange={() => setBookingType(type)}
+                      onChange={() => {
+                        setBookingType(type);
+                        clearFieldError("paymentOption");
+                      }}
                       className="visually-hidden"
                     />
                     <span className="fw-semibold">
@@ -216,8 +317,13 @@ function BookVisitForm() {
             </div>
 
             {bookingType === "full_trailer" && (
-              <div className="col-12">
+              <div className="col-12" data-book-field="paymentOption">
                 <label className="form-label fw-semibold">Payment option *</label>
+                {fieldErrors.paymentOption && (
+                  <p className="book-field-hint" role="alert">
+                    {fieldErrors.paymentOption}
+                  </p>
+                )}
                 <div className="booking-type-grid">
                   {(["deposit", "full"] as PaymentOption[]).map((option) => {
                     const fullDisabled = option === "full" && fullTrailerPriceCents == null;
@@ -232,7 +338,10 @@ function BookVisitForm() {
                           value={option}
                           checked={paymentOption === option}
                           disabled={fullDisabled}
-                          onChange={() => setPaymentOption(option)}
+                          onChange={() => {
+                            setPaymentOption(option);
+                            clearFieldError("paymentOption");
+                          }}
                           className="visually-hidden"
                         />
                         <span className="fw-semibold">{paymentOptionLabel(option, "full_trailer")}</span>
@@ -250,21 +359,41 @@ function BookVisitForm() {
               </div>
             )}
 
-            <div className="col-12 min-w-0">
+            <div
+              className="col-12 min-w-0"
+              data-book-field="visitDate"
+              tabIndex={-1}
+            >
               <label className="form-label fw-semibold">Appointment date *</label>
               <input type="hidden" name="visitDate" value={visitDate} readOnly />
+              {fieldErrors.visitDate && (
+                <p className="book-field-hint" role="alert">
+                  {fieldErrors.visitDate}
+                </p>
+              )}
               <BookingMonthCalendar
                 selectedDate={visitDate}
-                onSelectDate={(iso) => setVisitDate(iso)}
+                onSelectDate={(iso) => {
+                  setVisitDate(iso);
+                  clearFieldError("visitDate");
+                }}
               />
             </div>
-            <div className="col-12 min-w-0">
+            <div className="col-12 min-w-0" data-book-field="visitTime">
               <label className="form-label fw-semibold">Appointment time *</label>
+              {fieldErrors.visitTime && (
+                <p className="book-field-hint" role="alert">
+                  {fieldErrors.visitTime}
+                </p>
+              )}
               <select
-                className="form-select"
+                className={`form-select${fieldErrors.visitTime ? " book-field-invalid" : ""}`}
                 required
                 value={visitTime}
-                onChange={(e) => setVisitTime(e.target.value)}
+                onChange={(e) => {
+                  setVisitTime(e.target.value);
+                  clearFieldError("visitTime");
+                }}
                 disabled={loadingSlots || !visitDate || slots.length === 0}
               >
                 <option value="">
@@ -294,21 +423,65 @@ function BookVisitForm() {
                 appointments.
               </p>
             </div>
-            <div className="col-md-6">
+            <div className="col-md-6" data-book-field="name">
               <label className="form-label fw-semibold">Your name *</label>
-              <input name="name" className="form-control" required autoComplete="name" />
+              {fieldErrors.name && (
+                <p className="book-field-hint" role="alert">
+                  {fieldErrors.name}
+                </p>
+              )}
+              <input
+                name="name"
+                className={`form-control${fieldErrors.name ? " book-field-invalid" : ""}`}
+                required
+                autoComplete="name"
+                onChange={() => clearFieldError("name")}
+              />
             </div>
-            <div className="col-md-6">
+            <div className="col-md-6" data-book-field="phone">
               <label className="form-label fw-semibold">Phone *</label>
-              <input name="phone" type="tel" className="form-control" required autoComplete="tel" />
+              {fieldErrors.phone && (
+                <p className="book-field-hint" role="alert">
+                  {fieldErrors.phone}
+                </p>
+              )}
+              <input
+                name="phone"
+                type="tel"
+                className={`form-control${fieldErrors.phone ? " book-field-invalid" : ""}`}
+                required
+                autoComplete="tel"
+                onChange={() => clearFieldError("phone")}
+              />
             </div>
-            <div className="col-12">
+            <div className="col-12" data-book-field="email">
               <label className="form-label fw-semibold">Email *</label>
-              <input name="email" type="email" className="form-control" required autoComplete="email" />
+              {fieldErrors.email && (
+                <p className="book-field-hint" role="alert">
+                  {fieldErrors.email}
+                </p>
+              )}
+              <input
+                name="email"
+                type="email"
+                className={`form-control${fieldErrors.email ? " book-field-invalid" : ""}`}
+                required
+                autoComplete="email"
+                onChange={() => clearFieldError("email")}
+              />
             </div>
             <PropertyLocationPicker
               value={location}
-              onChange={setLocation}
+              addressInputId={PROPERTY_ADDRESS_FIELD_ID}
+              validation={locationValidation}
+              onChange={(next) => {
+                setLocation(next);
+                if (next.address.trim()) clearFieldError("address");
+                if (next.latitude != null && next.longitude != null) {
+                  clearFieldError("locationPin");
+                }
+                if (next.pinConfirmed) clearFieldError("pinConfirm");
+              }}
               disabled={submitting}
             />
             <div className="col-12">
@@ -343,8 +516,13 @@ function BookVisitForm() {
               </div>
             </div>
 
-            <div className="col-12">
-              <button type="submit" className="btn-book" disabled={submitting || !visitTime}>
+            <div className="col-12" data-book-field="submit">
+              {validationSummary && (
+                <p className="book-validation-summary mb-3" role="alert">
+                  {validationSummary}
+                </p>
+              )}
+              <button type="submit" className="btn-book" disabled={submitting}>
                 {submitting ? "Redirecting to payment…" : checkoutLabel}
               </button>
             </div>

@@ -45,6 +45,28 @@
   color: #fff;
 }
 
+.book-field-hint {
+  color: #b02a37;
+  font-size: 0.875rem;
+  margin-top: 0.35rem;
+  margin-bottom: 0;
+  line-height: 1.4;
+}
+
+.book-field-invalid.form-control,
+.book-field-invalid.form-select {
+  border-color: #dc3545;
+}
+
+.book-validation-summary {
+  background: #f8d7da;
+  border: 1px solid #f1aeb5;
+  color: #58151c;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+}
+
 .book-nav a {
   color: var(--text);
   text-decoration: none;

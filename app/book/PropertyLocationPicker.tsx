@@ -22,10 +22,18 @@ export type PropertyLocationValue = {
   pinConfirmed: boolean;
 };
 
+export type LocationFieldValidation = {
+  address?: string;
+  locationPin?: string;
+  pinConfirm?: string;
+};
+
 type Props = {
   value: PropertyLocationValue;
   onChange: (next: PropertyLocationValue) => void;
   disabled?: boolean;
+  validation?: LocationFieldValidation;
+  addressInputId?: string;
 };
 
 type SuggestionItem = {
@@ -52,9 +60,20 @@ export function mapsPinConfirmationRequired(): boolean {
   return Boolean(getGoogleMapsApiKey());
 }
 
-export function PropertyLocationPicker({ value, onChange, disabled }: Props) {
+export const PROPERTY_ADDRESS_FIELD_ID = "field-address";
+export const PROPERTY_PIN_CONFIRM_FIELD_ID = "field-pin-confirm";
+export const PROPERTY_LOCATION_MAP_FIELD_ID = "field-location-map";
+
+export function PropertyLocationPicker({
+  value,
+  onChange,
+  disabled,
+  validation,
+  addressInputId: addressInputIdProp,
+}: Props) {
   const apiKey = getGoogleMapsApiKey();
-  const addressInputId = useId();
+  const generatedId = useId();
+  const addressInputId = addressInputIdProp ?? generatedId;
   const listboxId = `${addressInputId}-suggestions`;
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const addressInputRef = useRef<HTMLInputElement>(null);
@@ -347,14 +366,14 @@ export function PropertyLocationPicker({ value, onChange, disabled }: Props) {
 
   if (!apiKey) {
     return (
-      <div className="col-12">
+      <div className="col-12" data-book-field="address">
         <label className="form-label fw-semibold" htmlFor={addressInputId}>
           Property address *
         </label>
         <input
           id={addressInputId}
           name="address"
-          className="form-control"
+          className={`form-control${validation?.address ? " book-field-invalid" : ""}`}
           required
           placeholder="Street, city, ZIP — San Antonio area"
           autoComplete="street-address"
@@ -367,6 +386,11 @@ export function PropertyLocationPicker({ value, onChange, disabled }: Props) {
           }
           disabled={disabled}
         />
+        {validation?.address && (
+          <p className="book-field-hint" role="alert">
+            {validation.address}
+          </p>
+        )}
         <p className="form-text small text-muted mb-0">
           Enter your full street address. Map pinning is unavailable until{" "}
           <code>NEXT_PUBLIC_GOOGLE_MAPS_API_KEY</code> is configured.
@@ -376,7 +400,7 @@ export function PropertyLocationPicker({ value, onChange, disabled }: Props) {
   }
 
   return (
-    <div className="col-12 min-w-0">
+    <div className="col-12 min-w-0" data-book-field="address">
       <label className="form-label fw-semibold" htmlFor={addressInputId}>
         Property address *
       </label>
@@ -387,7 +411,7 @@ export function PropertyLocationPicker({ value, onChange, disabled }: Props) {
               ref={addressInputRef}
               id={addressInputId}
               name="address"
-              className="form-control min-w-0"
+              className={`form-control min-w-0${validation?.address ? " book-field-invalid" : ""}`}
               required
               defaultValue={value.address}
               placeholder="Search street address — San Antonio area"
@@ -449,6 +473,11 @@ export function PropertyLocationPicker({ value, onChange, disabled }: Props) {
             {locating ? "Locating…" : "Use my current location"}
           </button>
         </div>
+        {validation?.address && (
+          <p className="book-field-hint" role="alert">
+            {validation.address}
+          </p>
+        )}
         {searching && (
           <p className="form-text small text-muted mb-0 mt-1">Searching addresses…</p>
         )}
@@ -464,7 +493,12 @@ export function PropertyLocationPicker({ value, onChange, disabled }: Props) {
         <p className="text-muted small mb-2">Loading map…</p>
       )}
 
-      <div className="location-map-wrap mb-2">
+      <div
+        id={PROPERTY_LOCATION_MAP_FIELD_ID}
+        data-book-field="locationPin"
+        className="location-map-wrap mb-2"
+        tabIndex={-1}
+      >
         <div ref={mapContainerRef} className="location-map" aria-label="Property location map" />
         {mapsReady && (
           <div className="location-map-toolbar">
@@ -486,6 +520,12 @@ export function PropertyLocationPicker({ value, onChange, disabled }: Props) {
         )}
       </div>
 
+      {validation?.locationPin && (
+        <p className="book-field-hint" role="alert">
+          {validation.locationPin}
+        </p>
+      )}
+
       <p className="form-text small mb-2">
         Search your address, use GPS, click the map, or drag the pin to mark your property. Satellite
         view helps verify your yard before you pay the deposit.
@@ -493,7 +533,7 @@ export function PropertyLocationPicker({ value, onChange, disabled }: Props) {
       </p>
 
       {hasPin && (
-        <div className="location-pin-summary p-3 mb-0">
+        <div className="location-pin-summary p-3 mb-0" data-book-field="pinConfirm">
           <div className="small text-muted mb-2">
             Pinned: {value.latitude!.toFixed(6)}, {value.longitude!.toFixed(6)}
           </div>
@@ -501,8 +541,15 @@ export function PropertyLocationPicker({ value, onChange, disabled }: Props) {
             checked={value.pinConfirmed}
             onChange={(pinConfirmed) => onChange({ ...value, pinConfirmed })}
             disabled={disabled}
+            invalid={Boolean(validation?.pinConfirm)}
+            hint={validation?.pinConfirm}
           />
         </div>
+      )}
+      {!hasPin && validation?.pinConfirm && (
+        <p className="book-field-hint" data-book-field="pinConfirm" role="alert">
+          {validation.pinConfirm}
+        </p>
       )}
     </div>
   );
@@ -512,25 +559,34 @@ function PinConfirmCheckbox({
   checked,
   onChange,
   disabled,
+  invalid,
+  hint,
 }: {
   checked: boolean;
   onChange: (v: boolean) => void;
   disabled?: boolean;
+  invalid?: boolean;
+  hint?: string;
 }) {
   return (
     <div className="form-check">
       <input
         type="checkbox"
-        className="form-check-input"
-        id="pin-confirm"
+        className={`form-check-input${invalid ? " book-field-invalid" : ""}`}
+        id={PROPERTY_PIN_CONFIRM_FIELD_ID}
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
         disabled={disabled}
         required
       />
-      <label className="form-check-label fw-semibold" htmlFor="pin-confirm">
+      <label className="form-check-label fw-semibold" htmlFor={PROPERTY_PIN_CONFIRM_FIELD_ID}>
         I confirm the pin marks my property location
       </label>
+      {hint && (
+        <p className="book-field-hint mb-0 mt-1" role="alert">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
