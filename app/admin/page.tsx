@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { bookingTypeLabel } from "@/lib/booking-types";
+import { bookingTypeLabel, bookingTypeSummary, FULL_TRAILER_VOLUME_LABEL } from "@/lib/booking-types";
 import type { BookingType } from "@/lib/booking-types";
 
 type Reservation = {
@@ -150,11 +150,15 @@ export default function AdminDashboardPage() {
 
       <div className="card mb-4 border-warning">
         <div className="card-body">
-          <h2 className="h6 fw-bold">Full Trailer Load price</h2>
+          <h2 className="h6 fw-bold">Full Trailer Load price ({FULL_TRAILER_VOLUME_LABEL})</h2>
+          <p className="small text-muted mb-2">
+            Customers select a <strong>{FULL_TRAILER_VOLUME_LABEL}</strong> full trailer load. Set the full price here
+            to enable pay-in-full online at checkout.
+          </p>
           {trailerUnset && (
             <p className="alert alert-warning py-2 small mb-3">
-              <strong>Price not set.</strong> Customers can book Full Trailer with the $50 deposit only until you set
-              the full price here (enables pay-in-full online).
+              <strong>Price not set.</strong> Customers can book the {FULL_TRAILER_VOLUME_LABEL} Full Trailer with the
+              $50 deposit only until you set the full price here (enables pay-in-full online).
             </p>
           )}
           <form className="row g-2 align-items-end" onSubmit={(e) => void saveTrailerPrice(e)}>
@@ -217,7 +221,7 @@ export default function AdminDashboardPage() {
                     </small>
                   </td>
                   <td className="small">
-                    <span className="fw-semibold d-block">{bookingTypeLabel(bookingType)}</span>
+                    <span className="fw-semibold d-block">{bookingTypeSummary(bookingType)}</span>
                     <span className="text-muted">
                       {r.payment_option === "full" ? "Paid full online" : "Deposit online"}
                     </span>

@@ -3,7 +3,7 @@
 import { FormEvent, Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { BookSiteNav } from "../book/BookSiteNav";
-import { bookingTypeLabel } from "@/lib/booking-types";
+import { bookingTypeSummary } from "@/lib/booking-types";
 
 type Reservation = {
   id: string;
@@ -205,7 +205,7 @@ function MyBookingsContent() {
                     </span>
                   </div>
                   <p className="mb-1">
-                    {bookingTypeLabel(r.booking_type === "full_trailer" ? "full_trailer" : "visit")}
+                    {bookingTypeSummary(r.booking_type === "full_trailer" ? "full_trailer" : "visit")}
                   </p>
                   <p className="mb-1 small">{r.property_address}</p>
                   {r.latitude != null && r.longitude != null && (

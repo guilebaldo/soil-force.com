@@ -1,6 +1,6 @@
 import Stripe from "stripe";
 import { getAppUrl, VISIT_DEPOSIT_CENTS, VISIT_DEPOSIT_USD } from "./config";
-import type { BookingType, PaymentOption } from "./booking-types";
+import { FULL_TRAILER_VOLUME_LABEL, type BookingType, type PaymentOption } from "./booking-types";
 
 export function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -33,20 +33,23 @@ export async function createBookingCheckoutSession(input: {
   const isDeposit = input.paymentOption === "deposit";
   const isTrailer = input.bookingType === "full_trailer";
 
+  const trailerSize = `${FULL_TRAILER_VOLUME_LABEL} Full Trailer Load`;
   const productName = isTrailer
     ? isDeposit
-      ? "Full Trailer Load — $50 deposit"
-      : "Full Trailer Load — paid in full"
+      ? `${trailerSize} — $${VISIT_DEPOSIT_USD} deposit`
+      : `${trailerSize} — paid in full`
     : "Standard visit — $50 deposit";
 
   let description: string;
   if (isDeposit) {
     description = `${formatUsd(input.checkoutCents)} prepaid online. This amount is deducted from your cash payment when service is completed.`;
     if (isTrailer && input.quotedTotalCents != null) {
-      description += ` Quoted trailer total: ${formatUsd(input.quotedTotalCents)}.`;
+      description += ` ${FULL_TRAILER_VOLUME_LABEL} trailer quoted total: ${formatUsd(input.quotedTotalCents)}.`;
+    } else if (isTrailer) {
+      description += ` Service: ${FULL_TRAILER_VOLUME_LABEL} trailer delivery.`;
     }
   } else {
-    description = `Full Trailer Load paid online (${formatUsd(input.checkoutCents)}). Any adjustment at completion is handled on-site.`;
+    description = `${trailerSize} paid online (${formatUsd(input.checkoutCents)}). Any adjustment at completion is handled on-site.`;
   }
 
   return stripe.checkout.sessions.create({

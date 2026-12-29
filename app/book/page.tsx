@@ -9,7 +9,12 @@ import {
 } from "./PropertyLocationPicker";
 import { getGoogleMapsApiKey } from "@/lib/google-maps-config";
 import type { BookingType, PaymentOption } from "@/lib/booking-types";
-import { bookingTypeLabel, paymentOptionLabel } from "@/lib/booking-types";
+import {
+  bookingTypeLabel,
+  bookingTypeSummary,
+  FULL_TRAILER_VOLUME_LABEL,
+  paymentOptionLabel,
+} from "@/lib/booking-types";
 import { BookingMonthCalendar } from "./BookingMonthCalendar";
 import { BookSiteNav } from "./BookSiteNav";
 
@@ -130,7 +135,7 @@ function BookVisitForm() {
 
     if (bookingType === "full_trailer" && paymentOption === "full" && fullTrailerPriceCents == null) {
       setError(
-        "Full online payment for Full Trailer is not available yet. Choose the $50 deposit — pay in cash at completion with the deposit deducted."
+        `Full online payment for the ${FULL_TRAILER_VOLUME_LABEL} Full Trailer is not available yet. Choose the $50 deposit — pay in cash at completion with the deposit deducted.`
       );
       return;
     }
@@ -197,11 +202,13 @@ function BookVisitForm() {
                       onChange={() => setBookingType(type)}
                       className="visually-hidden"
                     />
-                    <span className="fw-semibold">{bookingTypeLabel(type)}</span>
+                    <span className="fw-semibold">
+                      {type === "full_trailer" ? bookingTypeSummary(type) : bookingTypeLabel(type)}
+                    </span>
                     <span className="small text-muted d-block mt-1">
                       {type === "visit"
                         ? `$${VISIT_DEPOSIT_USD} prepaid deposit online — deducted from cash when service is completed.`
-                        : "Full trailer delivery — $50 deposit or pay full price online when configured."}
+                        : `${FULL_TRAILER_VOLUME_LABEL} trailer delivery — $${VISIT_DEPOSIT_USD} deposit or pay full price online when configured.`}
                     </span>
                   </label>
                 ))}
@@ -319,15 +326,18 @@ function BookVisitForm() {
                       That prepaid amount is <strong>deducted from cash</strong> when service is completed.
                     </>
                   ) : (
-                    <>This covers the Full Trailer Load per current admin pricing.</>
+                    <>
+                      This covers the {FULL_TRAILER_VOLUME_LABEL} Full Trailer Load per current admin pricing.
+                    </>
                   )}
                 </p>
                 {bookingType === "full_trailer" &&
                   paymentOption === "deposit" &&
                   fullTrailerPriceCents != null && (
                     <p className="small text-muted mb-0">
-                      Quoted trailer total: {formatUsdFromCents(fullTrailerPriceCents)} (cash balance due at
-                      completion after ${VISIT_DEPOSIT_USD} credit).
+                      {FULL_TRAILER_VOLUME_LABEL} trailer — quoted total{" "}
+                      {formatUsdFromCents(fullTrailerPriceCents)} (cash balance due at completion after $
+                      {VISIT_DEPOSIT_USD} credit).
                     </p>
                   )}
               </div>

@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { bookingTypeLabel } from "@/lib/booking-types";
+import { bookingTypeLabel, bookingTypeSummary, FULL_TRAILER_VOLUME_LABEL } from "@/lib/booking-types";
 import type { BookingType } from "@/lib/booking-types";
 import { BookSiteNav } from "../BookSiteNav";
 
@@ -69,7 +69,13 @@ function SuccessContent() {
             ) : (
               <>Your payment was received.</>
             )}{" "}
-            Your <strong>{bookingTypeLabel(bookingType).toLowerCase()}</strong> is booked for{" "}
+            Your{" "}
+            <strong>
+              {bookingType === "full_trailer"
+                ? bookingTypeSummary(bookingType).toLowerCase()
+                : bookingTypeLabel(bookingType).toLowerCase()}
+            </strong>{" "}
+            is booked for{" "}
             <strong>
               {details.visitDate} at {details.visitTime}
             </strong>{" "}
@@ -77,7 +83,10 @@ function SuccessContent() {
           </p>
           <p className="text-muted">
             {details.paymentOption === "full" ? (
-              <>You paid in full online for this Full Trailer Load. We will see you at the scheduled time.</>
+              <>
+                You paid in full online for this {FULL_TRAILER_VOLUME_LABEL} Full Trailer Load. We will see you at
+                the scheduled time.
+              </>
             ) : (
               <>
                 Your prepaid amount will be <strong>deducted from the cash payment</strong> when service is

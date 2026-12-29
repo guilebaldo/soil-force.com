@@ -58,69 +58,85 @@ function sql() {
   return neon(url);
 }
 
-export async function ensureSchema(): Promise<void> {
+/** Postgres advisory lock key — serializes schema DDL across concurrent serverless instances. */
+const SCHEMA_ADVISORY_LOCK_KEY = 90345721;
+
+let schemaReady: Promise<void> | null = null;
+
+async function runSchemaMigrations(): Promise<void> {
   const db = sql();
-  await db`
-    CREATE TABLE IF NOT EXISTS reservations (
-      id TEXT PRIMARY KEY,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      status TEXT NOT NULL DEFAULT 'pending_payment',
-      visit_date DATE NOT NULL,
-      visit_time TEXT NOT NULL,
-      customer_name TEXT NOT NULL,
-      customer_email TEXT NOT NULL,
-      customer_phone TEXT NOT NULL,
-      property_address TEXT NOT NULL,
-      notes TEXT,
-      deposit_cents INTEGER NOT NULL,
-      stripe_checkout_session_id TEXT,
-      stripe_payment_intent_id TEXT,
-      hired BOOLEAN NOT NULL DEFAULT FALSE,
-      job_price_cents INTEGER,
-      credit_applied_cents INTEGER,
-      remaining_balance_cents INTEGER,
-      hired_at TIMESTAMPTZ
-    )
-  `;
-  await db`CREATE INDEX IF NOT EXISTS reservations_visit_date_idx ON reservations (visit_date)`;
-  await db`CREATE INDEX IF NOT EXISTS reservations_status_idx ON reservations (status)`;
-  await db`CREATE INDEX IF NOT EXISTS reservations_stripe_session_idx ON reservations (stripe_checkout_session_id)`;
-  await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION`;
-  await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION`;
-  await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS booking_type TEXT NOT NULL DEFAULT 'visit'`;
-  await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS payment_option TEXT NOT NULL DEFAULT 'deposit'`;
-  await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS quoted_total_cents INTEGER`;
-  await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS amount_paid_cents INTEGER`;
-  await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS cash_collected_at TIMESTAMPTZ`;
-  await db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS confirmation_email_sent_at TIMESTAMPTZ`;
+  await db.transaction([
+    db`SELECT pg_advisory_xact_lock(${SCHEMA_ADVISORY_LOCK_KEY})`,
+    db`
+      CREATE TABLE IF NOT EXISTS reservations (
+        id TEXT PRIMARY KEY,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        status TEXT NOT NULL DEFAULT 'pending_payment',
+        visit_date DATE NOT NULL,
+        visit_time TEXT NOT NULL,
+        customer_name TEXT NOT NULL,
+        customer_email TEXT NOT NULL,
+        customer_phone TEXT NOT NULL,
+        property_address TEXT NOT NULL,
+        notes TEXT,
+        deposit_cents INTEGER NOT NULL,
+        stripe_checkout_session_id TEXT,
+        stripe_payment_intent_id TEXT,
+        hired BOOLEAN NOT NULL DEFAULT FALSE,
+        job_price_cents INTEGER,
+        credit_applied_cents INTEGER,
+        remaining_balance_cents INTEGER,
+        hired_at TIMESTAMPTZ
+      )
+    `,
+    db`CREATE INDEX IF NOT EXISTS reservations_visit_date_idx ON reservations (visit_date)`,
+    db`CREATE INDEX IF NOT EXISTS reservations_status_idx ON reservations (status)`,
+    db`CREATE INDEX IF NOT EXISTS reservations_stripe_session_idx ON reservations (stripe_checkout_session_id)`,
+    db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION`,
+    db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION`,
+    db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS booking_type TEXT NOT NULL DEFAULT 'visit'`,
+    db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS payment_option TEXT NOT NULL DEFAULT 'deposit'`,
+    db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS quoted_total_cents INTEGER`,
+    db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS amount_paid_cents INTEGER`,
+    db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS cash_collected_at TIMESTAMPTZ`,
+    db`ALTER TABLE reservations ADD COLUMN IF NOT EXISTS confirmation_email_sent_at TIMESTAMPTZ`,
+    db`
+      CREATE TABLE IF NOT EXISTS customer_login_tokens (
+        id TEXT PRIMARY KEY,
+        email TEXT NOT NULL,
+        magic_token_hash TEXT NOT NULL,
+        code_hash TEXT,
+        expires_at TIMESTAMPTZ NOT NULL,
+        used_at TIMESTAMPTZ,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `,
+    db`CREATE INDEX IF NOT EXISTS customer_login_tokens_email_idx ON customer_login_tokens (email)`,
+    db`CREATE INDEX IF NOT EXISTS customer_login_tokens_magic_hash_idx ON customer_login_tokens (magic_token_hash)`,
+    db`
+      CREATE TABLE IF NOT EXISTS app_settings (
+        id TEXT PRIMARY KEY,
+        full_trailer_price_cents INTEGER,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `,
+    db`
+      INSERT INTO app_settings (id)
+      VALUES ('default')
+      ON CONFLICT (id) DO NOTHING
+    `,
+  ]);
+}
 
-  await db`
-    CREATE TABLE IF NOT EXISTS customer_login_tokens (
-      id TEXT PRIMARY KEY,
-      email TEXT NOT NULL,
-      magic_token_hash TEXT NOT NULL,
-      code_hash TEXT,
-      expires_at TIMESTAMPTZ NOT NULL,
-      used_at TIMESTAMPTZ,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    )
-  `;
-  await db`CREATE INDEX IF NOT EXISTS customer_login_tokens_email_idx ON customer_login_tokens (email)`;
-  await db`CREATE INDEX IF NOT EXISTS customer_login_tokens_magic_hash_idx ON customer_login_tokens (magic_token_hash)`;
-
-  await db`
-    CREATE TABLE IF NOT EXISTS app_settings (
-      id TEXT PRIMARY KEY,
-      full_trailer_price_cents INTEGER,
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    )
-  `;
-  await db`
-    INSERT INTO app_settings (id)
-    VALUES ('default')
-    ON CONFLICT (id) DO NOTHING
-  `;
+export async function ensureSchema(): Promise<void> {
+  if (!schemaReady) {
+    schemaReady = runSchemaMigrations().catch((err) => {
+      schemaReady = null;
+      throw err;
+    });
+  }
+  await schemaReady;
 }
 
 export async function getAppSettings(): Promise<AppSettings> {

@@ -1,6 +1,6 @@
 import type { Reservation } from "./db";
 import { BUSINESS_TIMEZONE } from "./config";
-import { bookingTypeLabel } from "./booking-types";
+import { bookingTypeSummary } from "./booking-types";
 import type { BookingType } from "./booking-types";
 
 function usd(cents: number | null | undefined): string {
@@ -36,7 +36,7 @@ export function buildBookingConfirmationEmail(input: {
 
   let cashSection: string;
   if (r.payment_option === "full" && type === "full_trailer") {
-    cashSection = "You paid in full online for this Full Trailer Load.";
+    cashSection = `You paid in full online for this ${bookingTypeSummary(type)}.`;
   } else if (cashDue != null && cashDue > 0) {
     cashSection = `Amount paid online: ${usd(prepaid)}. Estimated cash due at completion: ${usd(cashDue)} (prepaid amount deducted from final total).`;
   } else {
@@ -51,7 +51,7 @@ export function buildBookingConfirmationEmail(input: {
     `Your Soil Force appointment is confirmed.`,
     ``,
     `When: ${visitLine}`,
-    `Service: ${bookingTypeLabel(type)}`,
+    `Service: ${bookingTypeSummary(type)}`,
     cashSection,
     `Property: ${r.property_address}`,
     mapLink ? `Map pin: ${mapLink}` : "",
@@ -72,7 +72,7 @@ export function buildBookingConfirmationEmail(input: {
   <p><strong>Your Soil Force appointment is confirmed.</strong></p>
   <ul style="padding-left:1.1rem">
     <li><strong>When:</strong> ${escapeHtml(visitLine)}</li>
-    <li><strong>Service:</strong> ${escapeHtml(bookingTypeLabel(type))}</li>
+    <li><strong>Service:</strong> ${escapeHtml(bookingTypeSummary(type))}</li>
     <li><strong>Payment:</strong> ${escapeHtml(cashSection)}</li>
     <li><strong>Property:</strong> ${escapeHtml(r.property_address)}${
       mapLink

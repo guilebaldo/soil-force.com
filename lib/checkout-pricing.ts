@@ -34,7 +34,7 @@ export async function resolveCheckoutPricing(input: {
   if (trailerPrice == null || trailerPrice <= 0) {
     return {
       error:
-        "Full Trailer online payment is not available yet. Choose the $50 deposit option — full online pay unlocks once pricing is set in admin.",
+        "12 cubic yards Full Trailer online payment is not available yet. Choose the $50 deposit option — full online pay unlocks once pricing is set in admin.",
       status: 400,
     };
   }
