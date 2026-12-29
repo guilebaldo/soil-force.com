@@ -175,6 +175,11 @@
 
         .hero-ctas { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
 
+        button.btn-hero-primary {
+            cursor: pointer;
+            font-family: inherit;
+        }
+
         .btn-hero-primary {
             background: var(--green-mid);
             color: #fff;
@@ -586,7 +591,7 @@
                 <li class="nav-item"><a class="nav-link" href="videos.html">Gallery</a></li>
                 <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
                 <li class="nav-item ms-lg-2">
-                    <a href="https://wa.me/17262343062?text=Hi%20Soil%20Force!%20I%27d%20like%20more%20information%20about%20your%20lawn%20care%20services." class="nav-link btn-nav-call" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp me-1"></i> Chat</a>
+                    <button type="button" class="nav-link btn-nav-call" data-sf-chat-trigger><i class="fas fa-comments me-1"></i> Chat with us</button>
                 </li>
             </ul>
         </div>
@@ -616,11 +621,11 @@
         <h1>Your Lawn Deserves<br>Organic Care</h1>
         <p class="hero-sub">Professional • Affordable • 100% Organic<br>Compost · Leveling · Aeration · Fertilization</p>
         <div class="hero-ctas">
-            <a href="tel:+17262343062" class="btn-hero-primary">
-                <i class="fas fa-phone-alt"></i> Call (726) 234-3062
-            </a>
-            <a href="/book" class="btn-hero-secondary">
-                <i class="fas fa-calendar-check me-1"></i> Book a Visit ($50)
+            <button type="button" class="btn-hero-primary" data-sf-chat-trigger>
+                <i class="fas fa-comments"></i> Chat with us
+            </button>
+            <a href="/book" class="btn-hero-primary">
+                <i class="fas fa-calendar-check"></i> Book a visit
             </a>
         </div>
     </div>

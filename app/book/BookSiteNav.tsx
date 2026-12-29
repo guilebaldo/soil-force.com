@@ -1,4 +1,4 @@
-import { WHATSAPP_CHAT_URL } from "@/lib/site-cta";
+import { ChatWithUsButton } from "@/app/components/ChatChooser";
 
 export function BookSiteNav() {
   return (
@@ -19,15 +19,10 @@ export function BookSiteNav() {
         <div className="ms-auto d-flex flex-wrap gap-2 gap-sm-3 align-items-center">
           <a href="/my-bookings">My Bookings</a>
           <a href="/">Home</a>
-          <a
-            href={WHATSAPP_CHAT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-success rounded-pill px-3"
-          >
-            <i className="fab fa-whatsapp me-1" aria-hidden />
-            Chat
-          </a>
+          <ChatWithUsButton className="btn btn-success rounded-pill px-3 sf-chat-trigger">
+            <i className="fas fa-comments me-1" aria-hidden />
+            Chat with us
+          </ChatWithUsButton>
           <span className="small text-muted d-none d-md-inline" title="We may not answer unknown callers">
             (726) 234-3062
           </span>

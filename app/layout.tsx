@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SiteCtaBar } from "./components/SiteCtaBar";
+import { ChatChooserRoot } from "./components/ChatChooser";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export default function RootLayout({
       </head>
       <body style={{ margin: 0 }} className="sf-root">
         {children}
-        <SiteCtaBar />
+        <ChatChooserRoot />
       </body>
     </html>
   );

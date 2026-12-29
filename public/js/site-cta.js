@@ -1,19 +1,10 @@
 (function () {
+  var PREFILL =
+    "Hi Soil Force! I'd like more information about your lawn care services.";
   var WHATSAPP_URL =
-    "https://wa.me/17262343062?text=" +
-    encodeURIComponent(
-      "Hi Soil Force! I'd like more information about your lawn care services."
-    );
-
-  function isBookPath() {
-    var p = window.location.pathname || "";
-    return p === "/book" || p.startsWith("/book/");
-  }
-
-  function isAdminPath() {
-    var p = window.location.pathname || "";
-    return p.startsWith("/admin");
-  }
+    "https://wa.me/17262343062?text=" + encodeURIComponent(PREFILL);
+  var SMS_URL =
+    "sms:+17262343062?body=" + encodeURIComponent(PREFILL);
 
   function updateCopyrightYears() {
     var year = String(new Date().getFullYear());
@@ -22,49 +13,69 @@
     });
   }
 
-  function mountCtaBar() {
-    if (isAdminPath() || document.querySelector(".sf-site-cta")) return;
+  function ensureChatDialog() {
+    var existing = document.getElementById("sf-chat-dialog");
+    if (existing) return existing;
 
-    document.body.classList.add("sf-has-site-cta");
-    if (isBookPath()) {
-      document.body.classList.add("sf-book-page");
-    }
+    var dialog = document.createElement("dialog");
+    dialog.id = "sf-chat-dialog";
+    dialog.className = "sf-chat-dialog";
+    dialog.setAttribute("aria-labelledby", "sf-chat-dialog-title");
+    dialog.innerHTML =
+      '<div class="sf-chat-dialog-panel">' +
+      '<h2 id="sf-chat-dialog-title">Chat with us</h2>' +
+      "<p>Pick WhatsApp or a text message — we may not answer calls from unknown numbers.</p>" +
+      '<div class="sf-chat-dialog-actions">' +
+      '<a class="sf-chat-channel-btn sf-chat-channel-whatsapp" href="' +
+      WHATSAPP_URL +
+      '" target="_blank" rel="noopener noreferrer">' +
+      '<i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>' +
+      '<a class="sf-chat-channel-btn sf-chat-channel-sms" href="' +
+      SMS_URL +
+      '">' +
+      '<i class="fas fa-comment-dots" aria-hidden="true"></i> Text us</a>' +
+      "</div>" +
+      '<button type="button" class="sf-chat-dialog-close" data-sf-chat-close>Cancel</button>' +
+      "</div>";
 
-    var wrap = document.createElement("aside");
-    wrap.className = "sf-site-cta" + (isBookPath() ? " sf-site-cta--chat-only" : "");
-    wrap.setAttribute("aria-label", "Quick actions");
+    document.body.appendChild(dialog);
 
-    var inner = document.createElement("div");
-    inner.className = "sf-site-cta-inner";
+    dialog.addEventListener("click", function (e) {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("cancel", function () {
+      dialog.close();
+    });
+    dialog.querySelector("[data-sf-chat-close]").addEventListener("click", function () {
+      dialog.close();
+    });
 
-    var chat = document.createElement("a");
-    chat.className = "sf-site-cta-btn sf-site-cta-whatsapp";
-    chat.href = WHATSAPP_URL;
-    chat.target = "_blank";
-    chat.rel = "noopener noreferrer";
-    chat.innerHTML = '<i class="fab fa-whatsapp" aria-hidden="true"></i> Chat with us';
+    return dialog;
+  }
 
-    inner.appendChild(chat);
+  function openChatChooser() {
+    ensureChatDialog().showModal();
+  }
 
-    if (!isBookPath()) {
-      var book = document.createElement("a");
-      book.className = "sf-site-cta-btn sf-site-cta-book";
-      book.href = "/book";
-      book.innerHTML = '<i class="fas fa-calendar-check" aria-hidden="true"></i> Book a visit';
-      inner.appendChild(book);
-    }
+  function bindChatTriggers() {
+    document.addEventListener("click", function (e) {
+      var trigger = e.target.closest("[data-sf-chat-trigger]");
+      if (!trigger) return;
+      e.preventDefault();
+      openChatChooser();
+    });
+  }
 
-    wrap.appendChild(inner);
-    document.body.appendChild(wrap);
+  function init() {
+    updateCopyrightYears();
+    bindChatTriggers();
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      updateCopyrightYears();
-      mountCtaBar();
-    });
+    document.addEventListener("DOMContentLoaded", init);
   } else {
-    updateCopyrightYears();
-    mountCtaBar();
+    init();
   }
+
+  window.sfOpenChatChooser = openChatChooser;
 })();
