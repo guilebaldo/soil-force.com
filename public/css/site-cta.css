@@ -1,0 +1,106 @@
+.sf-chat-dialog {
+  border: none;
+  border-radius: 18px;
+  padding: 0;
+  max-width: min(380px, calc(100vw - 2rem));
+  width: 100%;
+  margin: auto;
+  box-shadow: 0 16px 48px rgba(26, 77, 46, 0.22);
+  font-family: "DM Sans", system-ui, sans-serif;
+  color: var(--text, #2e3a2e);
+}
+
+.sf-chat-dialog::backdrop {
+  background: rgba(17, 24, 17, 0.45);
+}
+
+.sf-chat-dialog-panel {
+  padding: 1.35rem 1.25rem 1.15rem;
+}
+
+.sf-chat-dialog h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.35rem;
+  font-weight: 700;
+  color: var(--green-deep, #1a4d2e);
+}
+
+.sf-chat-dialog p {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #4a5a4a;
+}
+
+.sf-chat-dialog-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.sf-chat-channel-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.12s;
+}
+
+.sf-chat-channel-btn:hover {
+  transform: translateY(-1px);
+}
+
+.sf-chat-channel-whatsapp {
+  background: #25d366;
+  color: #fff !important;
+}
+
+.sf-chat-channel-whatsapp:hover {
+  background: #1ebe57;
+  color: #fff !important;
+}
+
+.sf-chat-channel-sms {
+  background: var(--green-mid, #2d7a4f);
+  color: #fff !important;
+}
+
+.sf-chat-channel-sms:hover {
+  background: var(--green-deep, #1a4d2e);
+  color: #fff !important;
+}
+
+.sf-chat-dialog-close {
+  margin-top: 0.85rem;
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #6b7a6b;
+  font-size: 0.875rem;
+  padding: 0.5rem;
+  cursor: pointer;
+}
+
+.sf-chat-dialog-close:hover {
+  color: var(--green-deep, #1a4d2e);
+}
+
+button.sf-chat-trigger,
+button[data-sf-chat-trigger] {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+button.nav-link.btn-nav-call {
+  display: inline-flex;
+  align-items: center;
+  line-height: inherit;
+}
