@@ -44,6 +44,8 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       status: reservation.status,
+      reservationId: reservation.id,
+      stripeSessionId: sessionId,
       visitDate: reservation.visit_date,
       visitTime: reservation.visit_time,
       depositCents: reservation.deposit_cents,

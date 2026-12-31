@@ -54,6 +54,9 @@
   }
 
   function openChatChooser() {
+    if (window.sfAnalytics && window.sfAnalytics.chatOpen) {
+      window.sfAnalytics.chatOpen();
+    }
     ensureChatDialog().showModal();
   }
 

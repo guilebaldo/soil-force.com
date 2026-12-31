@@ -11,6 +11,7 @@ import {
 } from "./PropertyLocationPicker";
 import { getGoogleMapsApiKey } from "@/lib/google-maps-config";
 import type { BookingType, PaymentOption } from "@/lib/booking-types";
+import { trackBeginCheckout } from "@/lib/analytics";
 import {
   bookingTypeLabel,
   bookingTypeSummary,
@@ -238,6 +239,11 @@ function BookVisitForm() {
 
     setFieldErrors({});
     setValidationSummary(null);
+
+    trackBeginCheckout({
+      bookingType,
+      valueUsd: checkoutCents / 100,
+    });
 
     setSubmitting(true);
     const payload = {

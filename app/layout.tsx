@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { ChatChooserRoot } from "./components/ChatChooser";
+import { BookVisitClickTracker } from "./components/BookVisitClickTracker";
+import { GoogleAnalytics } from "./components/GoogleAnalytics";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -22,6 +24,8 @@ export default function RootLayout({
         />
       </head>
       <body style={{ margin: 0 }} className="sf-root">
+        <GoogleAnalytics />
+        <BookVisitClickTracker />
         {children}
         <ChatChooserRoot />
       </body>

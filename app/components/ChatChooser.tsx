@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import { trackChatOpen, trackGenerateLead } from "@/lib/analytics";
 import { SMS_CHAT_URL, WHATSAPP_CHAT_URL } from "@/lib/site-cta";
 
 export function openChatChooser(): void {
-  if (typeof window !== "undefined" && typeof window.sfOpenChatChooser === "function") {
-    window.sfOpenChatChooser();
-    return;
-  }
+  trackChatOpen();
   const dialog = document.getElementById("sf-chat-dialog");
   if (dialog instanceof HTMLDialogElement) dialog.showModal();
 }
@@ -42,11 +40,16 @@ export function ChatChooserRoot() {
             href={WHATSAPP_CHAT_URL}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackGenerateLead("whatsapp")}
           >
             <i className="fab fa-whatsapp" aria-hidden />
             WhatsApp
           </a>
-          <a className="sf-chat-channel-btn sf-chat-channel-sms" href={SMS_CHAT_URL}>
+          <a
+            className="sf-chat-channel-btn sf-chat-channel-sms"
+            href={SMS_CHAT_URL}
+            onClick={() => trackGenerateLead("sms")}
+          >
             <i className="fas fa-comment-dots" aria-hidden />
             Text us
           </a>

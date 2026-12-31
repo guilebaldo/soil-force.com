@@ -20,6 +20,7 @@ Copy `.env.example` to `.env.local` for local dev. In Vercel, set the same varia
 | `NEXT_PUBLIC_APP_URL` | Recommended | Canonical URL for Stripe redirect URLs |
 | `VISIT_DEPOSIT_USD` / `NEXT_PUBLIC_VISIT_DEPOSIT_USD` | Optional | Default `50` |
 | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Optional (recommended) | Interactive map pin on `/book`; manual address still works if unset |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Optional | GA4 measurement ID (e.g. `G-…`) for `/book` and customer routes; static HTML uses a fixed ID in repo |
 | `RESEND_API_KEY` | Recommended | Booking confirmation + My Bookings magic-link emails via [Resend](https://resend.com) |
 | `EMAIL_FROM` | Optional | From address for Resend (default dev sender if unset) |
 | `CUSTOMER_SESSION_SECRET` | Optional | Signs `sf_customer_session` cookie for `/my-bookings` |

@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { bookingTypeLabel, bookingTypeSummary, FULL_TRAILER_VOLUME_LABEL } from "@/lib/booking-types";
 import type { BookingType } from "@/lib/booking-types";
+import { trackPurchase } from "@/lib/analytics";
 import { BookSiteNav } from "../BookSiteNav";
 
 function formatUsd(cents: number) {
@@ -21,6 +22,7 @@ function SuccessContent() {
     amountPaidCents?: number;
     bookingType?: string;
     paymentOption?: string;
+    reservationId?: string;
   }>({});
 
   useEffect(() => {
@@ -39,11 +41,32 @@ function SuccessContent() {
           amountPaidCents: data.amountPaidCents ?? data.depositCents,
           bookingType: data.bookingType,
           paymentOption: data.paymentOption,
+          reservationId: data.reservationId,
         });
         setState(data.status === "confirmed" ? "confirmed" : "pending");
       })
       .catch(() => setState("error"));
   }, [sessionId]);
+
+  useEffect(() => {
+    if (state !== "confirmed" || !sessionId) return;
+    const reservationId = details.reservationId ?? sessionId;
+    const storageKey = `sf_ga_purchase_${reservationId}`;
+    if (typeof window !== "undefined" && sessionStorage.getItem(storageKey)) return;
+
+    const cents = details.amountPaidCents;
+    if (cents == null) return;
+
+    const bookingType: BookingType =
+      details.bookingType === "full_trailer" ? "full_trailer" : "visit";
+
+    trackPurchase({
+      transactionId: reservationId,
+      bookingType,
+      valueUsd: cents / 100,
+    });
+    sessionStorage.setItem(storageKey, "1");
+  }, [state, sessionId, details]);
 
   const bookingType: BookingType =
     details.bookingType === "full_trailer" ? "full_trailer" : "visit";
